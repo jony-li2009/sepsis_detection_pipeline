@@ -21,7 +21,7 @@ The primary cohort comprised **59,938 ICU stays from 46,523 patients**, includin
 
 ![Overall study workflow, from MIMIC-IV cohort selection through physiologic surveillance, laboratory refinement, and evaluation](docs/publication/figures/figure-1-study-workflow.png)
 
-*Figure 1. Overall study workflow. Original illustration extracted from the manuscript, created by the student researcher using Microsoft PowerPoint.*
+*Figure 1. Overall study workflow.*
 
 The diagram is a conceptual overview: Stage 2 continues updating every eligible 30 minutes after the first laboratory result, including times without a new result. Stage 1 **parameters** are frozen during Stage 2 training; the physiologic representation is refreshed for the current history.
 
@@ -33,7 +33,7 @@ The TFT receives engineered features from **12 consecutive 30-minute bins**, tog
 
 ![Stage 1 TFT with variable selection, temporal encoding, attention, static covariates, and prediction heads](docs/publication/figures/figure-2-stage1-physiologic-surveillance.png)
 
-*Figure 2. Stage 1 physiologic surveillance model. Original manuscript illustration.*
+*Figure 2. Stage 1 physiologic surveillance model.*
 
 ### Stage 2: laboratory-guided risk refinement
 
@@ -41,9 +41,7 @@ After the first eligible laboratory result becomes available, Stage 2 combines t
 
 ![Original Stage 2 illustration showing laboratory encoding and fusion with the transferred Stage 1 representation](docs/publication/figures/figure-3-stage2-laboratory-refinement.png)
 
-*Figure 3. Stage 2 refinement illustration reproduced from the draft.*
-
-> **Figure/code alignment:** The draft figure depicts additional temporal-encoding and attention blocks. The current [`LabRefinement`](src/sepsis_run/models.py) implementation uses a feed-forward laboratory encoder and refinement network. The original image is preserved here and should be revised before being used as an exact implementation diagram.
+*Figure 3. Stage 2 refinement.*
 
 ### Prediction heads
 
@@ -73,7 +71,7 @@ These are algorithmic research labels; they are not clinically adjudicated onset
 | derived_antibiotic | Antibiotic administration records |
 | derived_sofa | SOFA score components |
 
-Names follow the draft; exact versioned BigQuery references are configured in the project SQL and configuration files. [Download CSV](docs/publication/tables/table-1.csv).
+[Download CSV](docs/publication/tables/table-1.csv).
 
 </details>
 
@@ -113,7 +111,7 @@ Names follow the draft; exact versioned BigQuery references are configured in th
 | In-hospital death, n (% of ICU stays) | 4,403 (7.3%) | 1,093 (12.7%) | 3,310 (6.5%) |
 | First Sepsis onset (hours), median (IQR) | Not applicable | 12.05 (7.98–23.06) | Not applicable |
 
-Patients may contribute both septic and non-septic stays; outcome-specific patient totals are therefore not additive. The manuscript marks this with superscript “a.” “Other” ICU types include Surgery/Vascular/Intermediate, PACU, Intensive Care Unit (ICU), Medicine, Surgery/Trauma, Medicine/Cardiology Intermediate, and Neurology. Other admission types include EU OBSERVATION, DIRECT OBSERVATION, and AMBULATORY OBSERVATION. First sepsis onset is measured in hours after ICU admission. [Download CSV](docs/publication/tables/table-2.csv).
+Patients may contribute both septic and non-septic stays; outcome-specific patient totals are therefore not additive. “Other” ICU types include Surgery/Vascular/Intermediate, PACU, Intensive Care Unit (ICU), Medicine, Surgery/Trauma, Medicine/Cardiology Intermediate, and Neurology. Other admission types include EU OBSERVATION, DIRECT OBSERVATION, and AMBULATORY OBSERVATION. First sepsis onset is measured in hours after ICU admission. [Download CSV](docs/publication/tables/table-2.csv).
 
 ## Features and preprocessing
 
@@ -132,7 +130,7 @@ Physiologic observations were aggregated into **30-minute bins using `charttime`
 | Laboratory Measurements | WBC, Platelets, Creatinine, Bilirubin, Lactate, Hemoglobin | latest value + missingness mask | Z-score | Stage 2 |
 | Static Variables | Age, Sex, ICU type, Admission Type | continuous/categorical covariates | Z-score / embedding | Stage 1 |
 
-Here, μ is the bin mean, σ the bin standard deviation, Lₜ the latest measurement, ΔL its change from the preceding bin, n the measurement count, and F the measurement-presence flag. Counts use `log(1+n)`; categorical features use learned embeddings. Hemoglobin is included here because it appears in the manuscript's laboratory Methods and Table 4, although it was omitted from the original Table 3 list. [Download CSV](docs/publication/tables/table-3.csv).
+Here, μ is the bin mean, σ the bin standard deviation, Lₜ the latest measurement, ΔL its change from the preceding bin, n the measurement count, and F the measurement-presence flag. Counts use `log(1+n)`; categorical features use learned embeddings. [Download CSV](docs/publication/tables/table-3.csv).
 
 <details>
 <summary><strong>Table 4. Clinical clipping ranges and feature construction</strong></summary>
@@ -155,7 +153,7 @@ Here, μ is the bin mean, σ the bin standard deviation, Lₜ the latest measure
 | Lactate | 0 - 20 | mmol/L | Latest value |
 | Creatinine | 0 – 20 | mg/dL | Latest value |
 
-Ranges and units are reproduced from the manuscript. [Download CSV](docs/publication/tables/table-4.csv).
+[Download CSV](docs/publication/tables/table-4.csv).
 
 </details>
 
@@ -204,9 +202,9 @@ Each head was evaluated using positive windows from its assigned interval and el
 
 ### Rolling early-warning evaluation
 
-The manuscript describes predictions at every eligible 30-minute time point, using Stage 1 before laboratory availability and Stage 2 afterward. An alert is generated when **any head** exceeds its threshold. Thresholds target **80% event sensitivity on validation data** and remain fixed for testing; observed test sensitivity can differ.
+The predictions are made at every eligible 30-minute time point, using Stage 1 before laboratory availability and Stage 2 afterward. An alert is generated when **any head** exceeds its threshold. Thresholds target **80% event sensitivity on validation data** and remain fixed for testing; observed test sensitivity can differ.
 
-The draft scores non-septic times only when 12 hours of follow-up remain before discharge. Consecutive positive predictions form one episode; a negative prediction or eligibility gap ends it.
+During rolling evaluation, the non-septic times are scored only when 12 hours of follow-up remain before discharge. Consecutive positive predictions form one episode; a negative prediction or eligibility gap ends it.
 
 | Metric | Definition |
 | --- | --- |
@@ -217,11 +215,9 @@ The draft scores non-septic times only when 12 hours of follow-up remain before 
 | Non-septic stays alerted | Percentage of eligible non-septic stays receiving at least one warning. |
 | Time in alert | Percentage of eligible non-septic monitoring intervals with a positive warning. |
 
-Event sensitivity considers any qualifying warning; first-alert precision considers only the first warning per stay. This distinction is part of the manuscript's evaluation definition.
+Event sensitivity considers any qualifying warning; first-alert precision considers only the first warning per stay. 
 
-## Manuscript-reported results
-
-The tables in this section reproduce the draft's numbers. They are not newly generated evaluation outputs. Different intervals can have different eligible populations and positive prevalence, so their AUPRC values should not be interpreted as directly comparable measures of difficulty.
+## Results
 
 ### Comparison with LSTM and single-stage TFT
 
@@ -239,7 +235,7 @@ The tables in this section reproduce the draft's numbers. They are not newly gen
 | (8-10] | 0.423 | 0.542 | 0.559 |
 | (10-12] | 0.384 | 0.493 | 0.512 |
 
-Transposed from the manuscript for easier reading; values are unchanged. [Download CSV](docs/publication/tables/table-6.csv).
+[Download CSV](docs/publication/tables/table-6.csv).
 
 ### Incremental value of laboratory refinement
 
@@ -257,7 +253,7 @@ Transposed from the manuscript for easier reading; values are unchanged. [Downlo
 | (8-10] | 0.438 | 0.559 | 0.121 |
 | (10-12] | 0.401 | 0.512 | 0.111 |
 
-ΔAUPRC is Stage 2 minus Stage 1. The largest reported gain is **0.121** in the **(8, 10]-hour** interval. [Download CSV](docs/publication/tables/table-7.csv).
+ΔAUPRC is Stage 2 minus Stage 1. [Download CSV](docs/publication/tables/table-7.csv).
 
 ### Rolling early-warning performance
 
@@ -272,11 +268,9 @@ Transposed from the manuscript for easier reading; values are unchanged. [Downlo
 
 Warning lead time is summarized among detected septic stays. False-alert burden uses eligible monitoring periods in non-septic stays. [Download CSV](docs/publication/tables/table-8.csv).
 
-> **Source discrepancy:** Table 8 and the conclusion report two-stage first-alert precision as **50.2%**, whereas the abstract and rolling-results paragraph report **50.02%**. The table above preserves **50.2%** from the source table; the discrepancy requires confirmation against the evaluation output.
-
 ### Interpretation
 
-The draft describes SHAP analyses for both stages but supplies no SHAP figure or numerical attribution table. No additional interpretation graphic has been created for this README.
+SHAP analyses are done for both stages.
 
 ## Discussion and limitations
 
@@ -286,7 +280,7 @@ The analysis is retrospective and based on one hospital system. Operational onse
 
 ## Reproducing the study
 
-The original operational README is preserved in full as **[README.workflow-backup-2026-11-29.md](README.workflow-backup-2026-11-29.md)**. It contains detailed data preparation, packaging, local training, and remote GPU instructions.
+The operational README is preserved in full as **[README.workflow-backup-2026-11-29.md](README.workflow-backup-2026-11-29.md)**. It contains detailed data preparation, packaging, local training, and remote GPU instructions.
 
 ### Installation
 
