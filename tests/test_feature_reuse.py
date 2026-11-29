@@ -1,6 +1,6 @@
 import pandas as pd
 import pyarrow.parquet as pq
-from sepsis_rerun.reuse import reuse_plan,merge_observations
+from sepsis_run.reuse import reuse_plan,merge_observations
 
 
 def test_plan_requeries_new_controls_and_newly_eligible_stays():

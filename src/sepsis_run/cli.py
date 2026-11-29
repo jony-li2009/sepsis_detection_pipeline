@@ -8,7 +8,7 @@ from .common import load_config, write_json
 
 def main():
     p=argparse.ArgumentParser(description='Auditable local data preparation and remote GPU experiments')
-    p.add_argument('--config',default='configs/rerun.yaml')
+    p.add_argument('--config',default='configs/run.yaml')
     sub=p.add_subparsers(dest='command',required=True)
     sub.add_parser('probe');q=sub.add_parser('extract');q.add_argument('--dry-run',action='store_true');q.add_argument('--cohort-only',action='store_true')
     sub.add_parser('prepare');sub.add_parser('preflight');sub.add_parser('pack')
@@ -74,7 +74,7 @@ def bundle(c,config,output):
     if not (root/'arrays'/'test'/'manifest.json').exists():raise ValueError('Run prepare and pack before bundling')
     dest=Path(output);dest.parent.mkdir(parents=True,exist_ok=True)
     # Explicit allowlist excludes raw data and the credential file.
-    entries=[Path('src'),Path('pyproject.toml'),Path('README.md'),Path('scripts'),Path('notebooks'),Path('configs/local_environment.lock.txt'),Path('report/sepsis_rerun_checklist.yaml'),Path(config),root]
+    entries=[Path('src'),Path('pyproject.toml'),Path('README.md'),Path('scripts'),Path('notebooks'),Path('configs/local_environment.lock.txt'),Path('report/sepsis_run_checklist.yaml'),Path(config),root]
     if Path('configs/lightning_constraints.txt').exists():entries.append(Path('configs/lightning_constraints.txt'))
     if Path('vendor').exists():entries.append(Path('vendor'))
     reservation=c['cohort'].get('reservation')

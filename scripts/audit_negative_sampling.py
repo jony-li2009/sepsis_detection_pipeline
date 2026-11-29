@@ -8,10 +8,10 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from sepsis_rerun.common import load_config, write_json
-from sepsis_rerun.sampling import training_plan, head_mask, plan_hash
-from sepsis_rerun.train import class_counts
-from sepsis_rerun.lead_time import configure_lead_time
+from sepsis_run.common import load_config, write_json
+from sepsis_run.sampling import training_plan, head_mask, plan_hash
+from sepsis_run.train import class_counts
+from sepsis_run.lead_time import configure_lead_time
 
 
 def main():

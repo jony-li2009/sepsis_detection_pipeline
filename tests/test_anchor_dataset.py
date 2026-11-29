@@ -4,15 +4,15 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
-from sepsis_rerun.common import file_hash, write_json
-from sepsis_rerun.anchor_dataset import make_positive_histories, prepare_anchored
-from sepsis_rerun.horizons import configure_horizons
+from sepsis_run.common import file_hash, write_json
+from sepsis_run.anchor_dataset import make_positive_histories, prepare_anchored
+from sepsis_run.horizons import configure_horizons
 
 
 def prepared_anchors(tmp_path):
     from test_pipeline import config, synthetic_raw
-    from sepsis_rerun.prepare import prepare, preflight
-    from sepsis_rerun.arrays import pack
+    from sepsis_run.prepare import prepare, preflight
+    from sepsis_run.arrays import pack
     c=config(tmp_path); c['features']['horizons_hours']=[1,6]
     synthetic_raw(c); prepare(c); pack(c); preflight(c)
     source=Path(c['paths']['processed']); raw=Path(c['paths']['raw'])
@@ -40,7 +40,7 @@ def test_positive_anchors_replace_all_positive_stay_windows_and_keep_controls(tm
     output=tmp_path/'anchored'
     prepare_anchored(source,cache,output)
     assert not (output/'arrays/test').exists()
-    from sepsis_rerun.train import Windows,class_counts
+    from sepsis_run.train import Windows,class_counts
     for split in ['train','validation']:
         ds=Windows(output,split,'stage1')
         meta=pd.read_parquet(output/'arrays'/split/'meta.parquet')
@@ -80,7 +80,7 @@ def test_anchored_single_output_tft_uses_exact_histories_and_training_weights(tm
     prepare_anchored(source,cache,output)
     c['paths']['processed']=str(output);monkeypatch.chdir(tmp_path)
     c,_=configure_horizons(c,[1])
-    from sepsis_rerun.train import train,Windows,class_counts,predict
+    from sepsis_run.train import train,Windows,class_counts,predict
     torch.set_num_threads(2)
     run=train(c,'stage1','anchored-test')
     state=torch.load(run/'last.pt',weights_only=False)
@@ -101,7 +101,7 @@ def test_anchored_ddp_reopens_both_history_sources(tmp_path,monkeypatch):
     monkeypatch.chdir(project)
     torch.multiprocessing.spawn(one_hour_ddp_worker,args=(str(tmp_path/'anchor_ddp_rendezvous'),c),nprocs=2,join=True)
     state=torch.load(Path(c['paths']['runs'])/'one-hour-ddp/last.pt',weights_only=False)
-    from sepsis_rerun.train import Windows,make_model,validation_score,collate
+    from sepsis_run.train import Windows,make_model,validation_score,collate
     ds=Windows(c['paths']['processed'],'validation','stage1')
     model=make_model('stage1',ds.info,c['training']);model.load_state_dict(state['state_dict'])
     loader=torch.utils.data.DataLoader(torch.utils.data.Subset(ds,np.flatnonzero(ds.valid.any(1))),

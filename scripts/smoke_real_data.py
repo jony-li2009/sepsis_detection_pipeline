@@ -9,11 +9,11 @@ import pandas as pd
 import torch
 from torch.nn import functional as F
 
-from sepsis_rerun.arrays import normalize
-from sepsis_rerun.common import LABS, load_config, write_json
-from sepsis_rerun.models import LabRefinement,masked_weighted_bce
-from sepsis_rerun.prepare import read_parts,stage2_name
-from sepsis_rerun.train import Windows, collate, make_model, set_seed,class_counts
+from sepsis_run.arrays import normalize
+from sepsis_run.common import LABS, load_config, write_json
+from sepsis_run.models import LabRefinement,masked_weighted_bce
+from sepsis_run.prepare import read_parts,stage2_name
+from sepsis_run.train import Windows, collate, make_model, set_seed,class_counts
 
 
 def smoke(config_path, output):
@@ -86,7 +86,7 @@ def smoke(config_path, output):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config',default='configs/rerun.yaml')
+    parser.add_argument('--config',default='configs/run.yaml')
     parser.add_argument('--output',default='artifacts/real_data_cpu_smoke_known_onset.json')
     args=parser.parse_args()
     smoke(args.config,args.output)

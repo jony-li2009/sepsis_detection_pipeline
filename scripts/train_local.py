@@ -27,9 +27,9 @@ def check_device(c,prefix):
     """Real-data forward/backward and balanced-validation checks; no saved model."""
     import numpy as np
     import torch
-    from sepsis_rerun.common import LABS,write_json
-    from sepsis_rerun.models import LabRefinement,masked_weighted_bce
-    from sepsis_rerun.train import Windows,collate,device_for,make_model,validation_score,class_counts,set_seed,loss_validity
+    from sepsis_run.common import LABS,write_json
+    from sepsis_run.models import LabRefinement,masked_weighted_bce
+    from sepsis_run.train import Windows,collate,device_for,make_model,validation_score,class_counts,set_seed,loss_validity
     set_seed(c['seed']);device=device_for(c)
     base=Windows(c['paths']['processed'],'train','stage1')
     # Include observed positive and negative labels at every horizon.
@@ -82,21 +82,21 @@ def run_history(args,hours):
     session_started=time.perf_counter()
     import torch
     import yaml
-    from sepsis_rerun.common import load_config,write_json
-    from sepsis_rerun.train import train,cache_latents,device_for
-    from sepsis_rerun.cli import search
-    source=args.config or ('configs/rerun.yaml' if hours==6 else 'configs/lookback_6bins.yaml')
+    from sepsis_run.common import load_config,write_json
+    from sepsis_run.train import train,cache_latents,device_for
+    from sepsis_run.cli import search
+    source=args.config or ('configs/run.yaml' if hours==6 else 'configs/lookback_6bins.yaml')
     c=load_config(source);prefix=f'{args.prefix}{hours}h'
     if c['features']['max_encoder_length'] * c['features']['bin_minutes'] != hours * 60:
         raise ValueError('Configuration lookback differs from --lookback')
     if args.sampling=='onset_anchored':
-        from sepsis_rerun.anchor_dataset import configure_anchors
+        from sepsis_run.anchor_dataset import configure_anchors
         c,suffix=configure_anchors(c);prefix+=suffix
     elif args.sampling=='lead_time':
-        from sepsis_rerun.lead_time import configure_lead_time
+        from sepsis_run.lead_time import configure_lead_time
         c,suffix=configure_lead_time(c);prefix+=suffix
     if args.horizons is not None:
-        from sepsis_rerun.horizons import configure_horizons
+        from sepsis_run.horizons import configure_horizons
         c,suffix=configure_horizons(c,args.horizons);prefix+=suffix
     c['training'].update(accelerator=args.device,batch_size=args.batch_size,epochs=args.epochs,
                          log_every_steps=100)

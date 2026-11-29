@@ -19,7 +19,7 @@ run_history() {
   echo "$prefix validation searches completed in $((SECONDS-started)) seconds."
 }
 
-run_history configs/rerun.yaml onset6h
+run_history configs/run.yaml onset6h
 if [[ "$TRAINING_ORDER" == "both" ]]; then
   run_history configs/lookback_6bins.yaml onset3h
   echo 'Both histories completed. Compare validation results before choosing a history for final test evaluation.'

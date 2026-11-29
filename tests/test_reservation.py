@@ -4,10 +4,10 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from sepsis_rerun.common import file_hash, load_config
-from sepsis_rerun.reserve import (apply_reservation, assert_primary_isolation,
+from sepsis_run.common import file_hash, load_config
+from sepsis_run.reserve import (apply_reservation, assert_primary_isolation,
                                  filter_observations, reserved_stays)
-from sepsis_rerun.sql import queries
+from sepsis_run.sql import queries
 from test_pipeline import config, synthetic_raw
 
 
@@ -19,7 +19,7 @@ def setup_reservation(c, path, rows, patients=True):
 
 
 def test_pinned_actual_disagreement_list():
-    c = load_config('configs/pre_reconstructed_v8/rerun.yaml')
+    c = load_config('configs/pre_reconstructed_v8/run.yaml')
     f = reserved_stays(c)
     assert len(f) == 8396 and f.subject_id.nunique() == 6916
     assert (f.reconstructed_positive == 1).all() and (f.table_positive == 0).all()
@@ -69,8 +69,8 @@ def test_observations_partition_without_changing_values(tmp_path):
 
 
 def test_reserved_patient_absent_from_splits_and_training_normalization(tmp_path):
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
     c = config(tmp_path)
     setup_reservation(c, tmp_path/'list.parquet', [(0, 0)])
     synthetic_raw(c)

@@ -3,18 +3,18 @@ import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from sepsis_rerun.common import LABS,SOURCE_CATS,load_config
-from sepsis_rerun.sql import queries
-from sepsis_rerun.phenotype import official_sql
-from sepsis_rerun.fast_prepare import build_chunk
-from sepsis_rerun.prepare import prepare
-from sepsis_rerun.arrays import pack
+from sepsis_run.common import LABS,SOURCE_CATS,load_config
+from sepsis_run.sql import queries
+from sepsis_run.phenotype import official_sql
+from sepsis_run.fast_prepare import build_chunk
+from sepsis_run.prepare import prepare
+from sepsis_run.arrays import pack
 from test_pipeline import config,synthetic_raw
 import pytest
 
 
 def test_official_query_preserves_sql_and_versions():
-    c=load_config('configs/rerun_official_reconstructed.yaml')
+    c=load_config('configs/run_official_reconstructed.yaml')
     original=Path(c['cohort']['official_sql']).read_text().strip().rstrip(';')
     assert official_sql(c)==original.replace('physionet-data.mimiciv_derived',c['bigquery']['derived'])
     q=queries(c)
@@ -27,7 +27,7 @@ def test_official_query_preserves_sql_and_versions():
 
 
 def test_precomputed_labels_are_read_without_reconstruction():
-    c=load_config('configs/pre_reconstructed_v8/rerun.yaml')
+    c=load_config('configs/pre_reconstructed_v8/run.yaml')
     assert c['cohort']['definition']=='official_precomputed'
     q=queries(c)
     assert 'SELECT * FROM `physionet-data.mimiciv_3_1_derived.sepsis3` WHERE sepsis3 = TRUE' in q['cohort']
@@ -42,8 +42,8 @@ def test_precomputed_labels_are_read_without_reconstruction():
 
 def test_precomputed_probe_accepts_official_schema_without_specimen(monkeypatch,tmp_path):
     from types import SimpleNamespace
-    import sepsis_rerun.extract as module
-    c=load_config('configs/pre_reconstructed_v8/rerun.yaml');c['paths']['raw']=str(tmp_path)
+    import sepsis_run.extract as module
+    c=load_config('configs/pre_reconstructed_v8/run.yaml');c['paths']['raw']=str(tmp_path)
     schema=[SimpleNamespace(name=name,field_type=kind) for name,kind in [('stay_id','INTEGER'),('sofa_time','DATETIME'),('sepsis3','BOOLEAN')]]
     class Client:
         def get_table(self,ident):return SimpleNamespace(num_rows=2,modified='2025-11-10',schema=schema)
@@ -73,7 +73,7 @@ def test_stage2_refreshes_every_bin_even_after_labs_expire(tmp_path):
 
 
 def test_full_histories_keep_early_bins_but_do_not_score_them(tmp_path):
-    from sepsis_rerun.train import Windows
+    from sepsis_run.train import Windows
     c=config(tmp_path);synthetic_raw(c);prepare(c);pack(c)
     ds=Windows(c['paths']['processed'],'train','stage1')
     meta=pd.read_parquet(Path(c['paths']['processed'])/'arrays/train/meta.parquet')
@@ -92,15 +92,15 @@ def test_lookback_variant_reuses_patient_partitions(tmp_path):
     variant['features'].update(min_encoder_length=6,max_encoder_length=6)
     variant['paths']['processed']=str(tmp_path/'three_hour')
     prepare(variant);pack(variant)
-    from sepsis_rerun.train import Windows
+    from sepsis_run.train import Windows
     a=Windows(c['paths']['processed'],'train','stage1');b=Windows(variant['paths']['processed'],'train','stage1')
     assert len(b)>len(a) and len(b[0][0])==6
     assert a.info['split_id']==b.info['split_id']
 
 
 def test_lstm_fill_cannot_cross_window_or_change_masks():
-    from sepsis_rerun.train import fill_vital_window
-    from sepsis_rerun.prepare import feature_columns
+    from sepsis_run.train import fill_vital_window
+    from sepsis_run.prepare import feature_columns
     columns=feature_columns();x=np.zeros((3,len(columns)),dtype='float32')
     ix={name:j for j,name in enumerate(columns)}
     x[1,ix['heart_rate_measured_flag']]=1

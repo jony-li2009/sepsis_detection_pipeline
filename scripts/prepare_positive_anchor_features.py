@@ -10,9 +10,9 @@ def main():
     p.add_argument('--lookback',type=int,choices=[6,3],default=6)
     args=p.parse_args()
     os.chdir(Path(__file__).resolve().parents[1])
-    from sepsis_rerun.common import load_config
-    from sepsis_rerun.anchor_dataset import make_positive_histories
-    c=load_config('configs/rerun.yaml' if args.lookback==6 else 'configs/lookback_6bins.yaml')
+    from sepsis_run.common import load_config
+    from sepsis_run.anchor_dataset import make_positive_histories
+    c=load_config('configs/run.yaml' if args.lookback==6 else 'configs/lookback_6bins.yaml')
     make_positive_histories(c,Path('data/raw/onset_anchored_v1')/f'lookback{args.lookback}h',
                            Path('data/anchored_inputs')/f'lookback{args.lookback}h')
 

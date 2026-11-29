@@ -1,7 +1,7 @@
 """Check the actual TFT forward/backward path uses the runner's class weighting."""
 import torch
-from sepsis_rerun.common import STATIC_CATS
-from sepsis_rerun.models import BinaryIdentity,TFTClassifier,masked_weighted_bce
+from sepsis_run.common import STATIC_CATS
+from sepsis_run.models import BinaryIdentity,TFTClassifier,masked_weighted_bce
 
 
 def test_tft_internal_loss_is_not_called_and_external_weights_reach_gradients(monkeypatch):

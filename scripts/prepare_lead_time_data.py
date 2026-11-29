@@ -13,9 +13,9 @@ def main():
     p.add_argument('--config', help='Explicit rolling-source configuration')
     args = p.parse_args()
     os.chdir(Path(__file__).resolve().parents[1])
-    from sepsis_rerun.common import load_config, write_json
-    from sepsis_rerun.lead_time import configure_lead_time
-    c = load_config(args.config or ('configs/rerun.yaml' if args.lookback == 6 else 'configs/lookback_6bins.yaml'))
+    from sepsis_run.common import load_config, write_json
+    from sepsis_run.lead_time import configure_lead_time
+    c = load_config(args.config or ('configs/run.yaml' if args.lookback == 6 else 'configs/lookback_6bins.yaml'))
     if c['features']['max_encoder_length'] * c['features']['bin_minutes'] != args.lookback * 60:
         raise ValueError('Configuration lookback differs from --lookback')
     c, _ = configure_lead_time(c)

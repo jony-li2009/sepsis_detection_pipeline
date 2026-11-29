@@ -4,10 +4,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from sepsis_rerun.common import LABS,VITALS,load_config,targets,write_json,file_hash
-from sepsis_rerun.prepare import grid_stay,lab_snapshots,split_patients,prepare,preflight
-from sepsis_rerun.arrays import pack
-from sepsis_rerun.evaluate import metric_values,metrics,select_thresholds
+from sepsis_run.common import LABS,VITALS,load_config,targets,write_json,file_hash
+from sepsis_run.prepare import grid_stay,lab_snapshots,split_patients,prepare,preflight
+from sepsis_run.arrays import pack
+from sepsis_run.evaluate import metric_values,metrics,select_thresholds
 
 
 def config(tmp_path):
@@ -104,8 +104,8 @@ def test_metrics_cluster_and_degenerate():
 @pytest.mark.parametrize('kind',['stage1','single_tft','lstm'])
 def test_cpu_training(tmp_path,kind):
     pytest.importorskip('torch')
-    from sepsis_rerun.train import train,predict,cache_latents
-    from sepsis_rerun.evaluate import evaluate,evaluate_workflow
+    from sepsis_run.train import train,predict,cache_latents
+    from sepsis_run.evaluate import evaluate,evaluate_workflow
     c=config(tmp_path);synthetic_raw(c);prepare(c);pack(c)
     run=train(c,kind,kind)
     probabilities=predict(c,run/'best.pt','test')
@@ -122,7 +122,7 @@ def test_cpu_training(tmp_path,kind):
 
 def test_balanced_loss_weights_only_positives():
     torch=pytest.importorskip('torch')
-    from sepsis_rerun.models import balanced_bce
+    from sepsis_run.models import balanced_bce
     from torch.nn import functional as F
     logits=torch.tensor([[2.],[0.],[-1.]])
     y=torch.tensor([[1.],[0.],[0.]])
@@ -134,7 +134,7 @@ def test_balanced_loss_weights_only_positives():
 
 
 def test_masks_empty_lab_and_future_vital(tmp_path):
-    from sepsis_rerun.fast_prepare import build_chunk
+    from sepsis_run.fast_prepare import build_chunk
     c=config(tmp_path);synthetic_raw(c)
     raw=Path(c['paths']['raw'])
     cohort=pd.read_parquet(raw/'cohort.parquet').iloc[:1].copy()
@@ -152,12 +152,12 @@ def test_masks_empty_lab_and_future_vital(tmp_path):
 
 def test_report_and_bundle(tmp_path,monkeypatch):
     import shutil,tarfile
-    from sepsis_rerun.report import build_report
-    from sepsis_rerun.cli import bundle
+    from sepsis_run.report import build_report
+    from sepsis_run.cli import bundle
     c=config(tmp_path);synthetic_raw(c);prepare(c);pack(c)
-    checklist=Path('report/sepsis_rerun_checklist.yaml').read_text()
+    checklist=Path('report/sepsis_run_checklist.yaml').read_text()
     monkeypatch.chdir(tmp_path)
-    Path('report').mkdir();Path('report/sepsis_rerun_checklist.yaml').write_text(checklist)
+    Path('report').mkdir();Path('report/sepsis_run_checklist.yaml').write_text(checklist)
     build_report(c)
     text=Path('report/rerun_evidence.md').read_text()
     assert 'Pending corrected GPU training' in text
@@ -165,21 +165,21 @@ def test_report_and_bundle(tmp_path,monkeypatch):
     for folder in ['src','scripts','notebooks','configs','archieve']:
         Path(folder).mkdir()
     Path('README.md').write_text('test');Path('pyproject.toml').write_text('test')
-    Path('configs/rerun.yaml').write_text('test')
+    Path('configs/run.yaml').write_text('test')
     Path('configs/local_environment.lock.txt').write_text('test')
     Path('archieve/gbq_credentials.json').write_text('never include this')
     c['paths']['processed']='processed'
-    bundle(c,'configs/rerun.yaml','bundle.tar.gz')
+    bundle(c,'configs/run.yaml','bundle.tar.gz')
     with tarfile.open('bundle.tar.gz') as archive:
         names=archive.getnames()
-    assert 'report/sepsis_rerun_checklist.yaml' in names
+    assert 'report/sepsis_run_checklist.yaml' in names
     assert not any('credentials' in n for n in names)
     assert not any(n.startswith('raw/') for n in names)
 
 
 def test_default_specimens_match_archive():
     import ast
-    c=load_config('configs/rerun_archived_blood.yaml')
+    c=load_config('configs/run_archived_blood.yaml')
     tree=ast.parse(Path('archieve/sepsis_data.py').read_text())
     archived=None
     for node in ast.walk(tree):
@@ -188,13 +188,13 @@ def test_default_specimens_match_archive():
     assert archived is not None
     assert c['cohort']['sepsis_specimens']==archived
     assert c['cohort']['onset_selection']=='infection_first'
-    assert c['paths']['processed']!=load_config('configs/rerun_all_specimens.yaml')['paths']['processed']
+    assert c['paths']['processed']!=load_config('configs/run_all_specimens.yaml')['paths']['processed']
 
 
 def test_specimen_parameter_bound_and_applied_after_event_selection():
-    from sepsis_rerun.sql import cohort_cte,queries
-    from sepsis_rerun.extract import query_parameters
-    c=load_config('configs/rerun_archived_blood.yaml')
+    from sepsis_run.sql import cohort_cte,queries
+    from sepsis_run.extract import query_parameters
+    c=load_config('configs/run_archived_blood.yaml')
     c['cohort']['outcome_table']=None
     c['cohort']['sepsis_specimens']=["BLOOD 'quoted' CULTURE"]
     sql=cohort_cte(c)
@@ -215,14 +215,14 @@ def test_specimen_parameter_bound_and_applied_after_event_selection():
 
 @pytest.mark.parametrize('value',[[], 'BLOOD', [''], [1]])
 def test_invalid_specimen_configuration(value):
-    from sepsis_rerun.common import validate_cohort_config
+    from sepsis_run.common import validate_cohort_config
     with pytest.raises(ValueError,match='sepsis_specimens'):
         validate_cohort_config({'sepsis_specimens':value})
 
 
 def test_saved_outcomes_preserve_selected_specimens():
-    from sepsis_rerun.sql import cohort_cte
-    c=load_config('configs/rerun_archived_blood.yaml')
+    from sepsis_run.sql import cohort_cte
+    c=load_config('configs/run_archived_blood.yaml')
     sql=cohort_cte(c)
     assert 'FROM `mimic4-sepsis-468620.sepsis3.sepsis3_pos`' in sql
     assert 'SAFE_CAST(stay_id AS INT64)' in sql
@@ -236,13 +236,13 @@ def test_saved_outcomes_preserve_selected_specimens():
 
 @pytest.mark.parametrize('value',['bad', 'project.dataset.table` WHERE TRUE --', 12])
 def test_invalid_saved_outcome_table(value):
-    from sepsis_rerun.common import validate_cohort_config
+    from sepsis_run.common import validate_cohort_config
     with pytest.raises(ValueError,match='outcome_table'):
         validate_cohort_config({'outcome_table':value,'onset_selection':'infection_first'})
 
 
 def test_saved_outcomes_reject_changed_selection():
-    from sepsis_rerun.common import validate_cohort_config
+    from sepsis_run.common import validate_cohort_config
     with pytest.raises(ValueError,match='preserves infection_first'):
         validate_cohort_config({'outcome_table':'project.dataset.table','onset_selection':'earliest_sofa'})
 

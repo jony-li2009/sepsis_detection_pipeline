@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
-from sepsis_rerun.distributed import GlobalBatches,Rows
+from sepsis_run.distributed import GlobalBatches,Rows
 
 
 @pytest.mark.parametrize('n,batch,world',[(17,8,2),(1,8,2),(19,7,3),(24,8,2)])
@@ -21,9 +21,9 @@ def test_global_batches_cover_every_row_once(n,batch,world):
 
 def test_spawned_worker_reopens_memmaps(tmp_path):
     from test_pipeline import config,synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
-    from sepsis_rerun.train import Windows
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
+    from sepsis_run.train import Windows
     c=config(tmp_path);synthetic_raw(c);prepare(c);pack(c)
     ds=Windows(c['paths']['processed'],'train','lstm');rows=Rows(ds,np.array([0,1]))
     state=rows.__getstate__()
@@ -37,7 +37,7 @@ def test_spawned_worker_reopens_memmaps(tmp_path):
 def gradient_worker(rank,port,output):
     import torch.distributed as dist
     from torch.nn.parallel import DistributedDataParallel
-    from sepsis_rerun.distributed import global_loss
+    from sepsis_run.distributed import global_loss
     torch.set_num_threads(1)
     dist.init_process_group('gloo',init_method='file://'+str(port),rank=rank,world_size=2,timeout=__import__('datetime').timedelta(seconds=45))
     try:
@@ -56,8 +56,8 @@ def gradient_worker(rank,port,output):
 
 def workflow_worker(rank,port,c):
     import torch.distributed as dist
-    import sepsis_rerun.distributed as runner
-    from sepsis_rerun.train import set_seed
+    import sepsis_run.distributed as runner
+    from sepsis_run.train import set_seed
     torch.set_num_threads(1)
     dist.init_process_group('gloo',init_method='file://'+str(port),rank=rank,world_size=2,timeout=__import__('datetime').timedelta(seconds=45))
     try:
@@ -85,7 +85,7 @@ def workflow_worker(rank,port,c):
 
 
 def test_distributed_gradient_matches_global_masked_loss(tmp_path):
-    from sepsis_rerun.models import masked_weighted_bce
+    from sepsis_run.models import masked_weighted_bce
     output=tmp_path/'gradient.pt'
     torch.multiprocessing.spawn(gradient_worker,args=(str(tmp_path/'gradient_rendezvous'),str(output)),nprocs=2,join=True)
     model=torch.nn.Linear(2,2,bias=False)
@@ -101,12 +101,12 @@ def test_distributed_gradient_matches_global_masked_loss(tmp_path):
 
 def test_distributed_training_pause_resume_and_checkpoint(tmp_path):
     from test_pipeline import config,synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
     c=config(tmp_path);c['training'].update(epochs=2,num_workers=1,batch_size=8,strategy='ddp',accelerator='cpu',dropout=.1)
     synthetic_raw(c);prepare(c);pack(c)
     torch.multiprocessing.spawn(workflow_worker,args=(str(tmp_path/'workflow_rendezvous'),c),nprocs=2,join=True)
-    from sepsis_rerun.train import Windows,make_model,validation_score,collate
+    from sepsis_run.train import Windows,make_model,validation_score,collate
     ds=Windows(c['paths']['processed'],'validation','lstm')
     state=torch.load(Path(c['paths']['runs'])/'ddp/last.pt',weights_only=False)
     model=make_model('lstm',ds.info,c['training']);model.load_state_dict(state['state_dict'])
@@ -118,9 +118,9 @@ def test_distributed_training_pause_resume_and_checkpoint(tmp_path):
 def heads_worker(rank,rendezvous,c):
     import torch.distributed as dist
     from torch.nn.parallel import DistributedDataParallel
-    from sepsis_rerun.distributed import Head,global_loss
-    from sepsis_rerun.train import Windows,collate,make_model
-    from sepsis_rerun.models import LabRefinement
+    from sepsis_run.distributed import Head,global_loss
+    from sepsis_run.train import Windows,collate,make_model
+    from sepsis_run.models import LabRefinement
     torch.set_num_threads(1)
     dist.init_process_group('gloo',init_method='file://'+rendezvous,rank=rank,world_size=2,timeout=__import__('datetime').timedelta(seconds=45))
     try:
@@ -153,16 +153,16 @@ def heads_worker(rank,rendezvous,c):
 
 def test_all_four_heads_two_distributed_updates(tmp_path):
     from test_pipeline import config,synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
     c=config(tmp_path);synthetic_raw(c);prepare(c);pack(c)
     torch.multiprocessing.spawn(heads_worker,args=(str(tmp_path/'heads_rendezvous'),c),nprocs=2,join=True)
 
 
 def policy_worker(rank,rendezvous,c):
     import torch.distributed as dist
-    import sepsis_rerun.distributed as runner
-    from sepsis_rerun.train import set_seed
+    import sepsis_run.distributed as runner
+    from sepsis_run.train import set_seed
     torch.set_num_threads(1)
     dist.init_process_group('gloo',init_method='file://'+rendezvous,rank=rank,world_size=2,timeout=__import__('datetime').timedelta(seconds=45))
     try:
@@ -191,8 +191,8 @@ def policy_worker(rank,rendezvous,c):
 
 def test_disable_early_stop_extends_existing_run_and_keeps_best_checkpoint(tmp_path):
     from test_pipeline import config,synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
     c=config(tmp_path);c['training'].update(epochs=3,patience=1,num_workers=0,batch_size=128,strategy='ddp',accelerator='cpu')
     synthetic_raw(c);prepare(c);pack(c)
     torch.multiprocessing.spawn(policy_worker,args=(str(tmp_path/'policy_rendezvous'),c),nprocs=2,join=True)

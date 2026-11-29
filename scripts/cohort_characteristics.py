@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from sepsis_rerun.common import digest, file_hash, load_config, write_json
-from sepsis_rerun.lead_time import supervision
+from sepsis_run.common import digest, file_hash, load_config, write_json
+from sepsis_run.lead_time import supervision
 
 
 # Preserve the named rows in the manuscript; do not choose different top rows
@@ -96,7 +96,7 @@ def select_members(pointer):
 
 def admissions_metadata(c, cohort, cache_dir, fetch):
     """Cache only the hospital records linked to selected ICU stays, with provenance."""
-    from sepsis_rerun.extract import client
+    from sepsis_run.extract import client
     from google.cloud import bigquery
     cache_dir.mkdir(parents=True, exist_ok=True)
     ids = sorted(cohort.hadm_id.astype(int).unique().tolist())

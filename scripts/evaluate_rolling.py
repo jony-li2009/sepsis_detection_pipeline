@@ -22,7 +22,7 @@ def main():
     if a.split=='test' and (a.lock_selection or not a.locked_validation):p.error('Test requires --locked-validation; lock checkpoint selection on validation first')
     os.chdir(Path(__file__).resolve().parents[1])
     import torch
-    from sepsis_rerun.rolling_review import review
+    from sepsis_run.rolling_review import review
     torch.set_num_threads(a.threads)
     review(a.checkpoint,a.rolling_data_root,a.output,a.split,a.device,a.batch_size,
            a.locked_validation,a.lock_selection)

@@ -3,8 +3,8 @@ import argparse
 import json
 import shutil
 from pathlib import Path
-from sepsis_rerun.common import load_config,digest,file_hash,write_json
-from sepsis_rerun.sql import queries
+from sepsis_run.common import load_config,digest,file_hash,write_json
+from sepsis_run.sql import queries
 
 
 def clone(source_config,target_config):
@@ -30,7 +30,7 @@ def clone(source_config,target_config):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source',default='configs/rerun.yaml')
-    parser.add_argument('--config',default='configs/rerun.yaml')
+    parser.add_argument('--source',default='configs/run.yaml')
+    parser.add_argument('--config',default='configs/run.yaml')
     args=parser.parse_args()
     clone(load_config(args.source),load_config(args.config))

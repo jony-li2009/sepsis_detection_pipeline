@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from sepsis_rerun.common import VITALS, file_hash, write_json
-from sepsis_rerun.minimum_data import history_presence, array_history_presence
+from sepsis_run.common import VITALS, file_hash, write_json
+from sepsis_run.minimum_data import history_presence, array_history_presence
 
 
 def test_presence_uses_only_bounded_history_and_each_variable():
@@ -36,9 +36,9 @@ def test_filled_values_do_not_count_as_measurements(tmp_path):
 
 def test_minimum_rule_filters_both_stages_preserves_split_and_reweights(tmp_path, monkeypatch):
     from test_pipeline import config, synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
-    from sepsis_rerun.lead_time import configure_lead_time
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
+    from sepsis_run.lead_time import configure_lead_time
     c = config(tmp_path)
     # Explicit baseline makes this test independent of future default configs.
     c['features'].pop('required_history_vitals', None)

@@ -15,10 +15,10 @@ def check(c,device,prefix):
     import torch
     import torch.distributed as dist
     from torch.nn.parallel import DistributedDataParallel
-    from sepsis_rerun.common import write_json,LABS
-    from sepsis_rerun.train import Windows,make_model,class_counts,collate
-    from sepsis_rerun.models import LabRefinement
-    from sepsis_rerun.distributed import Head,loader,inputs,global_loss,score
+    from sepsis_run.common import write_json,LABS
+    from sepsis_run.train import Windows,make_model,class_counts,collate
+    from sepsis_run.models import LabRefinement
+    from sepsis_run.distributed import Head,loader,inputs,global_loss,score
     rank=dist.get_rank();world=dist.get_world_size();results={};stage1=None
     base=Windows(c['paths']['processed'],'train','stage1')
     positive=[np.flatnonzero((base.y[:,j]==1)&base.valid[:,j])[:8] for j in range(base.y.shape[1])]
@@ -69,10 +69,10 @@ def benchmark(c,device,prefix,kind,steps,warmup):
     import torch
     import torch.distributed as dist
     from torch.nn.parallel import DistributedDataParallel
-    from sepsis_rerun.common import write_json
-    from sepsis_rerun.train import Windows,make_model,class_counts
-    from sepsis_rerun.distributed import Head,loader,inputs,global_loss
-    from sepsis_rerun.sampling import training_plan
+    from sepsis_run.common import write_json
+    from sepsis_run.train import Windows,make_model,class_counts
+    from sepsis_run.distributed import Head,loader,inputs,global_loss
+    from sepsis_run.sampling import training_plan
     if kind=='stage2':raise ValueError('Benchmark Stage 1 or a baseline; Stage 2 requires its frozen cache')
     rank=dist.get_rank();world=dist.get_world_size()
     ds=Windows(c['paths']['processed'],'train',kind)
@@ -143,9 +143,9 @@ def main():
     os.chdir(Path(__file__).resolve().parents[1])
     import torch
     import torch.distributed as dist
-    from sepsis_rerun.common import load_config,write_json
-    from sepsis_rerun.train import set_seed,cache_latents
-    from sepsis_rerun.distributed import train
+    from sepsis_run.common import load_config,write_json
+    from sepsis_run.train import set_seed,cache_latents
+    from sepsis_run.distributed import train
     if not torch.cuda.is_available():raise ValueError('DDP runner requires CUDA')
     rank=int(os.environ['LOCAL_RANK']);torch.cuda.set_device(rank)
     torch.set_num_threads(args.threads);torch.set_num_interop_threads(1)
@@ -154,7 +154,7 @@ def main():
         device=torch.device('cuda',rank);world=dist.get_world_size()
         if world<2:raise ValueError('Use torchrun --nproc_per_node=2')
         if args.batch_size<world:raise ValueError('Global batch must be at least the GPU count')
-        c=load_config(args.config or ('configs/rerun.yaml' if args.lookback==6 else 'configs/lookback_6bins.yaml'))
+        c=load_config(args.config or ('configs/run.yaml' if args.lookback==6 else 'configs/lookback_6bins.yaml'))
         if c['features']['max_encoder_length'] * c['features']['bin_minutes'] != args.lookback * 60:
             raise ValueError('Configuration lookback differs from --lookback')
         c['training'].update(accelerator='cuda',batch_size=args.batch_size,epochs=args.epochs,
@@ -162,7 +162,7 @@ def main():
         if args.negative_sampling!='all_windows':c['training']['negative_sampling']=args.negative_sampling
         prefix=f'{args.prefix}{args.lookback}h'
         if args.sampling=='onset_anchored':
-            from sepsis_rerun.anchor_dataset import configure_anchors
+            from sepsis_run.anchor_dataset import configure_anchors
             failure=[None]
             if dist.get_rank()==0:
                 try:configure_anchors(c)
@@ -171,7 +171,7 @@ def main():
             if failure[0] is not None:raise ValueError('Exact-anchor preparation failed: '+failure[0])
             c,suffix=configure_anchors(c,prepare=False);prefix+=suffix
         elif args.sampling=='lead_time':
-            from sepsis_rerun.lead_time import configure_lead_time
+            from sepsis_run.lead_time import configure_lead_time
             failure=[None]
             if dist.get_rank()==0:
                 try:configure_lead_time(c)
@@ -180,7 +180,7 @@ def main():
             if failure[0] is not None:raise ValueError('Lead-time preparation failed: '+failure[0])
             c,suffix=configure_lead_time(c,prepare_data=False);prefix+=suffix
         if args.horizons is not None:
-            from sepsis_rerun.horizons import configure_horizons
+            from sepsis_run.horizons import configure_horizons
             failure=[None]
             if dist.get_rank()==0:
                 try:configure_horizons(c,args.horizons)

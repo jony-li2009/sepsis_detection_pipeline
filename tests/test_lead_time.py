@@ -6,8 +6,8 @@ import pandas as pd
 import pytest
 import torch
 
-from sepsis_rerun.common import file_hash
-from sepsis_rerun.lead_time import supervision, positive_weights, configure_lead_time
+from sepsis_run.common import file_hash
+from sepsis_run.lead_time import supervision, positive_weights, configure_lead_time
 
 
 def test_boundaries_masks_and_negative_discharge():
@@ -31,8 +31,8 @@ def test_boundaries_masks_and_negative_discharge():
 
 def prepared(tmp_path):
     from test_pipeline import config, synthetic_raw
-    from sepsis_rerun.prepare import prepare, preflight
-    from sepsis_rerun.arrays import pack
+    from sepsis_run.prepare import prepare, preflight
+    from sepsis_run.arrays import pack
     c=config(tmp_path);synthetic_raw(c)
     path=Path(c['paths']['raw'])/'cohort.parquet'
     cohort=pd.read_parquet(path)
@@ -46,8 +46,8 @@ def prepared(tmp_path):
 
 
 def test_generation_weights_projection_and_stage2(tmp_path,monkeypatch):
-    from sepsis_rerun.train import Windows, class_counts
-    from sepsis_rerun.horizons import configure_horizons
+    from sepsis_run.train import Windows, class_counts
+    from sepsis_run.horizons import configure_horizons
     c=prepared(tmp_path);source=Path(c['paths']['processed'])
     old=file_hash(source/'arrays/train/y.npy')
     load=np.load
@@ -66,7 +66,7 @@ def test_generation_weights_projection_and_stage2(tmp_path,monkeypatch):
     assert np.allclose(pos,[meta.loc[(ds.y[:,j]==1)&ds.valid[:,j],'stay_id'].nunique() for j in range(9)])
     assert ds.sample_weights.min()<1 and (neg>0).all()
     import pickle
-    from sepsis_rerun.distributed import Rows
+    from sepsis_run.distributed import Rows
     p=int(np.flatnonzero(meta.positive.eq(1).to_numpy())[0])
     rows=Rows(ds,np.array([p]))
     reopened=pickle.loads(pickle.dumps(rows))
@@ -90,8 +90,8 @@ def test_generation_weights_projection_and_stage2(tmp_path,monkeypatch):
 
 
 def test_weighted_local_training_validation_and_stage2_cache(tmp_path,monkeypatch):
-    from sepsis_rerun.train import train,Windows,Events,class_counts,load_checkpoint,cache_latents
-    from sepsis_rerun.validation_review import review
+    from sepsis_run.train import train,Windows,Events,class_counts,load_checkpoint,cache_latents
+    from sepsis_run.validation_review import review
     c=prepared(tmp_path);monkeypatch.chdir(tmp_path);c,_=configure_lead_time(c)
     torch.set_num_threads(2)
     run=train(c,'stage1','specialists')
@@ -111,7 +111,7 @@ def test_weighted_local_training_validation_and_stage2_cache(tmp_path,monkeypatc
 def weighted_gradient_worker(rank,rendezvous,output):
     import torch.distributed as dist
     from torch.nn.parallel import DistributedDataParallel
-    from sepsis_rerun.distributed import global_loss
+    from sepsis_run.distributed import global_loss
     torch.set_num_threads(1)
     dist.init_process_group('gloo',init_method='file://'+rendezvous,rank=rank,world_size=2,
                             timeout=__import__('datetime').timedelta(seconds=45))
@@ -130,7 +130,7 @@ def weighted_gradient_worker(rank,rendezvous,output):
 
 
 def test_weighted_ddp_gradient_matches_single_process(tmp_path):
-    from sepsis_rerun.models import masked_weighted_bce
+    from sepsis_run.models import masked_weighted_bce
     output=tmp_path/'gradient.pt'
     torch.multiprocessing.spawn(weighted_gradient_worker,args=(str(tmp_path/'rendezvous'),str(output)),nprocs=2,join=True)
     model=torch.nn.Linear(2,2,bias=False)
@@ -146,8 +146,8 @@ def test_weighted_ddp_gradient_matches_single_process(tmp_path):
 
 def weighted_training_worker(rank,rendezvous,c):
     import torch.distributed as dist
-    from sepsis_rerun.distributed import train
-    from sepsis_rerun.train import set_seed
+    from sepsis_run.distributed import train
+    from sepsis_run.train import set_seed
     torch.set_num_threads(1)
     dist.init_process_group('gloo',init_method='file://'+rendezvous,rank=rank,world_size=2,
                             timeout=__import__('datetime').timedelta(seconds=45))
@@ -158,7 +158,7 @@ def weighted_training_worker(rank,rendezvous,c):
 
 
 def test_weighted_ddp_training_with_spawned_workers(tmp_path,monkeypatch):
-    from sepsis_rerun.train import Windows,make_model,validation_score,collate
+    from sepsis_run.train import Windows,make_model,validation_score,collate
     project=Path.cwd();c=prepared(tmp_path);monkeypatch.chdir(tmp_path)
     c,_=configure_lead_time(c);c['paths']['processed']=str(Path(c['paths']['processed']).resolve())
     c['training'].update(epochs=2,num_workers=1,batch_size=128,distributed_world_size=2,strategy='ddp')

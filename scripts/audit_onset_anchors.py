@@ -15,9 +15,9 @@ def main():
     p.add_argument('--export-vitals', action='store_true')
     args = p.parse_args()
     os.chdir(Path(__file__).resolve().parents[1])
-    from sepsis_rerun.common import load_config, write_json, file_hash
-    from sepsis_rerun.anchors import positive_anchors, anchor_report, fetch_vitals
-    c = load_config('configs/rerun.yaml' if args.lookback == 6 else 'configs/lookback_6bins.yaml')
+    from sepsis_run.common import load_config, write_json, file_hash
+    from sepsis_run.anchors import positive_anchors, anchor_report, fetch_vitals
+    c = load_config('configs/run.yaml' if args.lookback == 6 else 'configs/lookback_6bins.yaml')
     source = Path(c['paths']['processed'])
     cohort = pd.read_parquet(source / 'cohort.parquet')
     anchors = positive_anchors(cohort, args.horizons, args.lookback)

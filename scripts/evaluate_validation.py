@@ -24,7 +24,7 @@ def main():
     checkpoints=[root/f'epoch_{e:03d}.pt' for e in sorted(set(args.epochs))] if args.epochs else sorted(root.glob('epoch_*.pt'))
     if not checkpoints or any(not f.exists() for f in checkpoints):p.error('Copy the downloaded run folder locally; requested epoch files were not found')
     import torch
-    from sepsis_rerun.validation_review import review
+    from sepsis_run.validation_review import review
     torch.set_num_threads(args.threads);torch.set_num_interop_threads(min(args.threads,2))
     review(checkpoints,args.output,args.device,args.batch_size,args.data_root,args.include_train)
 

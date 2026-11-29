@@ -5,15 +5,15 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
-from sepsis_rerun.common import file_hash
-from sepsis_rerun.rolling_review import RollingWindows,review,ordering
+from sepsis_run.common import file_hash
+from sepsis_run.rolling_review import RollingWindows,review,ordering
 
 
 def checkpoint(tmp_path,monkeypatch):
     from test_anchor_dataset import prepared_anchors
-    from sepsis_rerun.anchor_dataset import prepare_anchored
-    from sepsis_rerun.horizons import configure_horizons
-    from sepsis_rerun.train import train
+    from sepsis_run.anchor_dataset import prepare_anchored
+    from sepsis_run.horizons import configure_horizons
+    from sepsis_run.train import train
     c,source,cache=prepared_anchors(tmp_path);anchored=tmp_path/'anchored'
     prepare_anchored(source,cache,anchored)
     c['paths']['processed']=str(anchored)
@@ -73,7 +73,7 @@ def test_locked_synthetic_test_reuses_validation_thresholds(tmp_path,monkeypatch
 
 
 def test_horizon_ordering_and_alarm_gaps():
-    from sepsis_rerun.evaluate import clinical_metrics
+    from sepsis_run.evaluate import clinical_metrics
     z=np.array([[.6,.2,.8],[.1,.4,.5]])
     v=np.array([[True,True,True],[True,False,True]])
     report=ordering(z,v,[1,6,12])

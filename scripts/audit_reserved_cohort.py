@@ -7,12 +7,12 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
-from sepsis_rerun.common import file_hash, load_config, write_json
-from sepsis_rerun.reserve import reserved_stays
+from sepsis_run.common import file_hash, load_config, write_json
+from sepsis_run.reserve import reserved_stays
 
 
 def audit():
-    c = load_config('configs/rerun.yaml')
+    c = load_config('configs/run.yaml')
     held = reserved_stays(c)
     ids = pa.array(held.stay_id.to_list(), type=pa.int64())
     raw = Path(c['paths']['raw'])
@@ -33,7 +33,7 @@ def audit():
             raise ValueError('Reserved stay entered primary label list: '+name)
     result['datasets'] = {}
     split_ids = set()
-    for config in ['configs/rerun.yaml', 'configs/lookback_6bins.yaml']:
+    for config in ['configs/run.yaml', 'configs/lookback_6bins.yaml']:
         settings = load_config(config)
         root = Path(settings['paths']['processed'])
         manifest = json.loads((root/'manifest.json').read_text())

@@ -6,12 +6,12 @@ import pandas as pd
 import pytest
 import torch
 
-from sepsis_rerun.common import horizon_validity,targets
-from sepsis_rerun.models import masked_weighted_bce, balanced_bce
-from sepsis_rerun.evaluate import select_thresholds, metrics, clinical_metrics
-from sepsis_rerun.prepare import prepare
-from sepsis_rerun.arrays import pack
-from sepsis_rerun.train import Windows, class_counts, validation_score
+from sepsis_run.common import horizon_validity,targets
+from sepsis_run.models import masked_weighted_bce, balanced_bce
+from sepsis_run.evaluate import select_thresholds, metrics, clinical_metrics
+from sepsis_run.prepare import prepare
+from sepsis_run.arrays import pack
+from sepsis_run.train import Windows, class_counts, validation_score
 from test_pipeline import config, synthetic_raw
 
 
@@ -48,7 +48,7 @@ def test_cutoff_cells_have_zero_loss_gradient_and_no_class_weight():
     loss.backward()
     assert (logits.grad[:,1]==0).all() and (logits.grad[2]==0).all()
     assert torch.isfinite(masked_weighted_bce(logits,y,torch.zeros_like(valid)))
-    dataset=type('Data',(),{'y':y.numpy(),'valid':valid.numpy()})()
+    dataset=type('Data',(),{'y':y.numpy(),'valid':valid.numpy(),'sample_weights':None})()
     pos,neg=class_counts(dataset)
     assert pos.tolist()==[1,0] and neg.tolist()==[1,0]
 

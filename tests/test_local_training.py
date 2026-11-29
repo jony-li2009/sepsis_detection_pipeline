@@ -4,15 +4,15 @@ from types import MethodType,SimpleNamespace
 import numpy as np
 import pytest
 import torch
-from sepsis_rerun.models import full_history_rnn,DeviceAwareTFT
-from sepsis_rerun.train import device_for
+from sepsis_run.models import full_history_rnn,DeviceAwareTFT
+from sepsis_run.train import device_for
 from pytorch_forecasting import TemporalFusionTransformer
 from pytorch_forecasting.models.nn.rnn import LSTM
 
 
 def test_cuda_checkpoint_rng_returns_to_cpu(monkeypatch):
     import random
-    from sepsis_rerun.train import restore_rng_state
+    from sepsis_run.train import restore_rng_state
     cpu=torch.get_rng_state()
     class MappedGpuState:
         def cpu(self):return cpu
@@ -26,7 +26,7 @@ def test_cuda_checkpoint_rng_returns_to_cpu(monkeypatch):
 
 
 def test_interrupted_checkpoint_keeps_previous_file(tmp_path,monkeypatch):
-    from sepsis_rerun.train import save_checkpoint,load_checkpoint
+    from sepsis_run.train import save_checkpoint,load_checkpoint
     path=tmp_path/'last.pt'
     save_checkpoint({'epoch':0},path)
     original=torch.save
@@ -44,9 +44,9 @@ def test_interrupted_checkpoint_keeps_previous_file(tmp_path,monkeypatch):
 
 def test_every_epoch_retained_when_validation_worsens(tmp_path,monkeypatch):
     from test_pipeline import config,synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
-    import sepsis_rerun.train as runner
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
+    import sepsis_run.train as runner
     torch.set_num_threads(2)
     c=config(tmp_path);c['training']['epochs']=2
     synthetic_raw(c);prepare(c);pack(c)
@@ -109,9 +109,9 @@ def test_device_aware_mask_matches_official(causal):
 def test_local_checkpoint_and_cache_resume(tmp_path,monkeypatch,device):
     if device=='mps' and not torch.backends.mps.is_available():pytest.skip('MPS unavailable in this environment')
     from test_pipeline import config,synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
-    import sepsis_rerun.train as runner
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
+    import sepsis_run.train as runner
     torch.set_num_threads(2)
     c=config(tmp_path);c['training']['accelerator']=device
     synthetic_raw(c);prepare(c);pack(c)

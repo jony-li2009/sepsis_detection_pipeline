@@ -10,9 +10,9 @@ import pandas as pd
 
 def main():
     os.chdir(Path(__file__).resolve().parents[1])
-    from sepsis_rerun.common import file_hash, load_config, write_json
-    from sepsis_rerun.lead_time import configure_lead_time
-    from sepsis_rerun.horizons import configure_horizons
+    from sepsis_run.common import file_hash, load_config, write_json
+    from sepsis_run.lead_time import configure_lead_time
+    from sepsis_run.horizons import configure_horizons
     c = load_config('configs/reconstructed_v8_6h.yaml')
     raw = Path(c['paths']['raw']); source = Path(c['paths']['processed'])
     prior_root = Path('data/raw/sepsis_rerun_v7_known_onset_charttime')

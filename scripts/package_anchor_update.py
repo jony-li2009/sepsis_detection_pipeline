@@ -4,12 +4,12 @@ import json
 import os
 from pathlib import Path
 import tarfile
-from sepsis_rerun.common import file_hash,write_json
+from sepsis_run.common import file_hash,write_json
 
 
 def main():
     os.chdir(Path(__file__).resolve().parents[1])
-    files=sorted(Path('src/sepsis_rerun').glob('*.py'))
+    files=sorted(Path('src/sepsis_run').glob('*.py'))
     files += [Path('scripts')/name for name in [
         'train_local.py','train_distributed.py','run_kaggle_ddp.sh','setup_kaggle.sh',
         'prepare_horizon_experiment.py','evaluate_validation.py','evaluate_rolling.py',

@@ -53,9 +53,9 @@ def test_kaggle_restores_saved_checkpoints_without_overwriting_progress(tmp_path
 
 def test_budget_pauses_without_finalizing_and_resumes_same_run(tmp_path,monkeypatch):
     from test_pipeline import config,synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
-    import sepsis_rerun.train as runner
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
+    import sepsis_run.train as runner
     torch.set_num_threads(2)
     c=config(tmp_path);c['training']['epochs']=2
     synthetic_raw(c);prepare(c);pack(c)
@@ -75,16 +75,16 @@ def test_budget_pauses_without_finalizing_and_resumes_same_run(tmp_path,monkeypa
 
 def test_zero_session_budget_does_not_start_an_epoch(tmp_path):
     from test_pipeline import config,synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
-    from sepsis_rerun.train import train
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
+    from sepsis_run.train import train
     c=config(tmp_path);synthetic_raw(c);prepare(c);pack(c)
     run=train(c,'lstm','zero-budget',time_limit_seconds=0)
     assert not list(run.glob('*.pt'))
     assert json.loads((run/'session_progress.json').read_text())['completed_epochs']==0
 
 
-@pytest.mark.parametrize('filename',['kaggle_sepsis_rerun.ipynb','kaggle_v9_minimum_vitals.ipynb',
+@pytest.mark.parametrize('filename',['kaggle_sepsis_run.ipynb','kaggle_v9_minimum_vitals.ipynb',
                                      'kaggle_v9_per_stay_head.ipynb'])
 def test_kaggle_notebook_code_cells_compile(filename):
     notebook=json.loads((Path('notebooks')/filename).read_text())

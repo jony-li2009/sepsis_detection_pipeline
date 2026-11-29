@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import tarfile
 
-from sepsis_rerun.common import file_hash, load_config, write_json
+from sepsis_run.common import file_hash, load_config, write_json
 
 
 def main():
@@ -28,7 +28,7 @@ def main():
     files += [root/name for name in ['manifest.json','normalization.json','preflight.json',
                                      'cohort.parquet','patient_split.parquet','patient_split.json',
                                      'cohort_flow.json','cohort_by_split.csv','stay_labels_manifest.json']]
-    files += sorted(Path('src/sepsis_rerun').glob('*.py'))
+    files += sorted(Path('src/sepsis_run').glob('*.py'))
     files += [Path('scripts')/name for name in ['train_local.py','train_distributed.py',
                'run_kaggle_ddp.sh','setup_kaggle.sh','kaggle_workspace.py','verify_v9_bundle.py',
                'prepare_lead_time_data.py','prepare_horizon_experiment.py','evaluate_validation.py',
@@ -38,7 +38,7 @@ def main():
     files += [Path('report')/name for name in ['latest_training_data.json','lead_time_data_decision.md',
               'minimum_vitals_impact.json','minimum_vitals_impact.md','minimum_vitals_summary.csv',
               'minimum_vitals_per_head.csv','reconstructed_cohort_v8.json','reconstructed_cohort_v8.md',
-              'lead_time_data_6h.json','lead_time_counts_6h.csv','sepsis_rerun_checklist.yaml',
+              'lead_time_data_6h.json','lead_time_counts_6h.csv','sepsis_run_checklist.yaml',
               'negative_sampling_decision.md','negative_sampling_counts.csv','negative_sampling_epoch_examples.csv']]
     files += sorted(Path('vendor/mimic-code').glob('*'))
     files = sorted(set(files))

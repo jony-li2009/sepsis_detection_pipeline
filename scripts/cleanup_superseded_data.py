@@ -4,7 +4,7 @@ import json
 import shutil
 from pathlib import Path
 
-from sepsis_rerun.common import file_hash, load_config, write_json
+from sepsis_run.common import file_hash, load_config, write_json
 
 
 LEGACY = [
@@ -40,7 +40,7 @@ def cleanup(execute=False):
     if execute and completed:
         raise ValueError('This version-specific cleanup is already complete; preserve its record and review any future deletion separately')
     protected = {Path('data/reserved/reconstruction_only')}
-    for config in ['configs/rerun.yaml', 'configs/lookback_6bins.yaml']:
+    for config in ['configs/run.yaml', 'configs/lookback_6bins.yaml']:
         c = load_config(config)
         root = Path(c['paths']['processed'])
         protected.update([Path(c['paths']['raw']), root])

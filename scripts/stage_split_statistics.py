@@ -11,8 +11,8 @@ import pyarrow.parquet as pq
 
 from cohort_characteristics import (select_members, admissions_metadata, attach_hospital,
                                     make_table, category_details, subsets, GROUPS)
-from sepsis_rerun.common import LABS, file_hash, load_config, write_json
-from sepsis_rerun.lead_time import supervision
+from sepsis_run.common import LABS, file_hash, load_config, write_json
+from sepsis_run.lead_time import supervision
 
 SPLITS = ['train', 'validation', 'test']
 KEYS = ['stay_id', 'prediction_time']

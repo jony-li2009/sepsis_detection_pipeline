@@ -1,7 +1,7 @@
 import importlib.util
 from pathlib import Path
 import pytest
-from sepsis_rerun.common import file_hash,write_json
+from sepsis_run.common import file_hash,write_json
 
 
 def test_update_uses_scratch_with_read_only_input_link_and_checks_before_copy(tmp_path):

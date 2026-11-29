@@ -4,12 +4,12 @@ import json
 import subprocess
 from pathlib import Path
 from google.cloud import bigquery
-from sepsis_rerun.common import load_config,file_hash,write_json
-from sepsis_rerun.extract import client
+from sepsis_run.common import load_config,file_hash,write_json
+from sepsis_run.extract import client
 
 
 def audit(execute=False):
-    c=load_config('configs/rerun.yaml');derived=c['bigquery']['derived'];hosp=c['bigquery']['hosp']
+    c=load_config('configs/run.yaml');derived=c['bigquery']['derived'];hosp=c['bigquery']['hosp']
     repo=Path('mimic-code');source=repo/'mimic-iv/concepts/sepsis/suspicion_of_infection.sql'
     suspicion=source.read_text().strip().rstrip(';').replace('physionet-data.mimiciv_derived',derived).replace('physionet-data.mimiciv_hosp',hosp)
     sepsis=(repo/'mimic-iv/concepts/sepsis/sepsis3.sql').read_text().strip().rstrip(';').replace('physionet-data.mimiciv_derived',derived)

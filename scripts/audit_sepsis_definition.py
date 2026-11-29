@@ -5,13 +5,13 @@ from pathlib import Path
 import pandas as pd
 from google.cloud import bigquery
 from google.api_core.exceptions import Forbidden, NotFound
-from sepsis_rerun.common import load_config, write_json, file_hash
-from sepsis_rerun.extract import client, query_parameters
-from sepsis_rerun.sql import cohort_cte
+from sepsis_run.common import load_config, write_json, file_hash
+from sepsis_run.extract import client, query_parameters
+from sepsis_run.sql import cohort_cte
 
 
 def audit():
-    config=load_config('configs/rerun_archived_blood.yaml')
+    config=load_config('configs/run_archived_blood.yaml')
     cl=client(config)
     dest=Path('report/sepsis_definition_audit')
     dest.mkdir(parents=True,exist_ok=True)

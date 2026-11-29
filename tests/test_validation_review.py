@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
-from sepsis_rerun.validation_review import loss_values,calibration,review,infer_logits
+from sepsis_run.validation_review import loss_values,calibration,review,infer_logits
 
 
 def test_logit_loss_handles_saturation_and_masks():
@@ -25,10 +25,10 @@ def test_calibration_includes_exact_zero_and_one():
 
 def test_checkpoint_review_matches_recorded_loss_and_never_reads_test(tmp_path,monkeypatch):
     from test_pipeline import config,synthetic_raw
-    from sepsis_rerun.prepare import prepare
-    from sepsis_rerun.arrays import pack
-    from sepsis_rerun.train import train
-    import sepsis_rerun.validation_review as module
+    from sepsis_run.prepare import prepare
+    from sepsis_run.arrays import pack
+    from sepsis_run.train import train
+    import sepsis_run.validation_review as module
     torch.set_num_threads(2)
     c=config(tmp_path);synthetic_raw(c);prepare(c);pack(c)
     run=train(c,'lstm','review')

@@ -80,7 +80,7 @@ def build_report(c):
         sections=[line.replace('the operational risk-holding policy','per-bin Stage 2 recomputation and per-variable expiry').replace('Source codes are treated as numeric inputs in this rerun.','Measurement sources are categorical embeddings in this rerun.') for line in sections]
     (report/'rerun_evidence.md').write_text('\n'.join(sections))
     # Keep the editor's original checklist intact; create a separate evidence-oriented status.
-    original=yaml.safe_load((report/'sepsis_rerun_checklist.yaml').read_text())
+    original=yaml.safe_load((report/'sepsis_run_checklist.yaml').read_text())
     data_pass=(root/'preflight.json').exists()
     checks=[]
     for item in original['final_preflight_checks']:

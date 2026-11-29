@@ -2,8 +2,8 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 import pytest
-from sepsis_rerun.anchors import positive_anchors, bin_anchor_events, event_bounds
-from sepsis_rerun.common import STATIC_CATS
+from sepsis_run.anchors import positive_anchors, bin_anchor_events, event_bounds
+from sepsis_run.common import STATIC_CATS
 
 
 def cohort():

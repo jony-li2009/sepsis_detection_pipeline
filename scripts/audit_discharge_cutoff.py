@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
-from sepsis_rerun.common import file_hash,horizon_validity,load_config,write_json
+from sepsis_run.common import file_hash,horizon_validity,load_config,write_json
 
 
 def audit():
@@ -14,7 +14,7 @@ def audit():
             'scope':'Rolling predictions; y_h(t)=1 if 0 < onset-t <= h, otherwise 0; full lookback required',
             'discharge_is_model_input':False,'datasets':{}}
     split_ids=set()
-    for config in ['configs/rerun.yaml','configs/lookback_6bins.yaml']:
+    for config in ['configs/run.yaml','configs/lookback_6bins.yaml']:
         c=load_config(config);root=Path(c['paths']['processed']);horizons=c['features']['horizons_hours']
         m=json.loads((root/'manifest.json').read_text());split_ids.add(m['split_id'])
         source=Path('configs/pre_known_onset')/Path(config).name

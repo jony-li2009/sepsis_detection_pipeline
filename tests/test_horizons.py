@@ -3,14 +3,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
-from sepsis_rerun.common import file_hash
-from sepsis_rerun.horizons import configure_horizons
+from sepsis_run.common import file_hash
+from sepsis_run.horizons import configure_horizons
 
 
 def prepared(tmp_path):
     from test_pipeline import config, synthetic_raw
-    from sepsis_rerun.prepare import prepare, preflight
-    from sepsis_rerun.arrays import pack
+    from sepsis_run.prepare import prepare, preflight
+    from sepsis_run.arrays import pack
     c = config(tmp_path)
     synthetic_raw(c); prepare(c); pack(c); preflight(c)
     return c
@@ -60,7 +60,7 @@ def test_timestamp_label_corruption_is_rejected(tmp_path, monkeypatch):
 
 
 def test_single_output_tft_trains_saves_and_predicts(tmp_path, monkeypatch):
-    from sepsis_rerun.train import train, predict, load_checkpoint, Windows, class_counts
+    from sepsis_run.train import train, predict, load_checkpoint, Windows, class_counts
     c = prepared(tmp_path); monkeypatch.chdir(tmp_path)
     c, _ = configure_horizons(c, [1])
     torch.set_num_threads(2)
@@ -77,8 +77,8 @@ def test_single_output_tft_trains_saves_and_predicts(tmp_path, monkeypatch):
 
 def one_hour_ddp_worker(rank, rendezvous, c):
     import torch.distributed as dist
-    from sepsis_rerun.distributed import train
-    from sepsis_rerun.train import set_seed
+    from sepsis_run.distributed import train
+    from sepsis_run.train import set_seed
     torch.set_num_threads(1)
     dist.init_process_group('gloo', init_method='file://' + rendezvous,
                             rank=rank, world_size=2,
@@ -103,7 +103,7 @@ def one_hour_ddp_worker(rank, rendezvous, c):
 
 
 def test_single_output_tft_ddp_and_spawned_workers(tmp_path, monkeypatch):
-    from sepsis_rerun.train import Windows, make_model, validation_score, collate
+    from sepsis_run.train import Windows, make_model, validation_score, collate
     project = Path.cwd()
     c = prepared(tmp_path)
     monkeypatch.chdir(tmp_path)

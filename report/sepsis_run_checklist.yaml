@@ -1,0 +1,347 @@
+experiment:
+  name: sepsis_rerun_v9_minimum_vitals_charttime
+  purpose: Correct methodological issues identified during review and rerun all primary
+    experiments reproducibly.
+  mimic_version: MIMIC-IV 3.1
+  status: planned
+data_and_cohort:
+  generated_data:
+    current_pointer: report/latest_training_data.json
+    cohort_audit: report/reconstructed_cohort_v8.json
+    minimum_data_audit: report/minimum_vitals_impact.json
+    lookback_hours: 6
+    status: Generated and audited; scientific training and test evaluation deferred
+  sepsis_definition:
+    primary_source: Pinned official MIMIC SQL reconstruction over MIMIC-IV 3.1 components
+    source_decision_date: '2026-10-24'
+    reconstruction_only_stays: Apply the same positive eligibility filters; no longer reserved
+    source_tables:
+    - physionet-data.mimiciv_3_1_derived.suspicion_of_infection
+    - physionet-data.mimiciv_3_1_derived.sofa
+    onset_time: sofa_time / qualifying SOFA endtime
+    rule: SOFA >= 2 temporally associated with suspected infection
+    baseline_sofa_assumption: 0
+    exclude_onset_at_or_before_icu_admission: true
+    audit_time_from_icu_admission_to_onset_hours:
+    - <=0
+    - 0-6
+    - 6-12
+    - '>=12'
+  split:
+    expansion_policy: Preserve existing patient assignments; stratify only newly eligible patients
+    level: patient
+    train_fraction: 0.7
+    validation_fraction: 0.15
+    test_fraction: 0.15
+    stratify_by: patient_has_at_least_one_sepsis_positive_stay
+    all_stays_same_patient_same_split: true
+    reuse_same_split_for_all_models: true
+    test_set_used_for_tuning: false
+  cohort_audit:
+    reconcile_unique_patient_counts_everywhere: true
+    report_by_split:
+    - patients
+    - icu_stays
+    - positive_stays
+    - negative_stays
+    - positive_prevalence
+targets:
+  bin_minutes: 30
+  horizons_hours:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 12
+  definition: 'Lead-time specialists: positive stays supervise only the head whose
+    (previous_edge, head_upper_bound] contains onset_time - prediction_time. Other
+    heads are masked; negatives come only from negative stays.'
+  manuscript_wording: Early sepsis warnings from classifiers trained on different
+    pre-onset lead-time ranges
+  positive_stays: Keep all eligible rolling windows within each assigned narrow lead-time
+    range. No overlap. Never use positive-stay windows as negative supervision. Weight
+    each positive window by inverse eligible-window count for its stay/head. Confirmed
+    on 2026-10-04.
+  negative_stays: Keep all eligible rolling windows from negative stays, as confirmed
+    by the user on 2026-10-04. A horizon is valid only if its full future interval
+    ends by ICU discharge.
+  no_post_onset_inputs: true
+  stage1_sampling: lead_time_specialists_all_valid_band_windows
+  deployment_evaluation_sampling: all_eligible_rolling_windows
+  onset_timestamp_use: Retrospective range assignment and scoring only; never shifts
+    feature bins or becomes a model input.
+  comparison_rule: Compare single-head and shared-head models on identical head-specific
+    ranges, windows, sample weights and patient splits. Historical cumulative or exact-anchor
+    metrics cannot isolate architecture changes when compared with this protocol.
+  continuous_workflow_evaluation: 'Required before final selection and testing: rolling
+    alerts from all heads, negative-stay false alerts, event detection, warning lead
+    time and earliest-Y timing diagnostics. Specialist outputs are not cumulative
+    probabilities. The legacy cumulative evaluator must not be used for this protocol.'
+  overlap_bins: 0
+  lead_time_edges_hours:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 12
+  decision_document: report/lead_time_data_decision.md
+  generated_config: configs/lead_time_no_overlap_6h.yaml
+stage1_vital_model:
+  time_grid: 30-minute bins
+  features:
+    vitals:
+    - heart_rate
+    - sbp
+    - dbp
+    - mbp
+    - resp
+    - spo2
+    - temp
+    engineered:
+    - shock_index
+    - pulse_pressure
+    static_real:
+    - age
+    static_categorical:
+    - gender
+    - icu_type
+    - admission_type
+    per_bin_features_to_verify:
+    - mean_val
+    - std_val
+    - last_val
+    - delta_last
+    - count_val
+    - measured_flag
+    - source_type
+  tft:
+    min_encoder_length_bins: 12
+    max_encoder_length_bins: 12
+    max_history_hours: 6
+    min_prediction_length: 1
+    max_prediction_length: 1
+    multi_target_outputs: 9
+    target_normalizer: Verify; explicitly disable if inappropriate for binary multi-target
+      labels.
+  missing_data:
+    required_history_vitals: [heart_rate, sbp, dbp, mbp, resp, spo2, temp]
+    minimum_observations_per_required_vital: 1
+    coverage_scope: Each current prediction lookback window; both stages and both classes
+    imputed_values_satisfy_coverage: false
+    continuous_placeholder_after_standardization: 0.0
+    missingness_indicator_required: true
+    normalization_statistics_from_training_only: true
+  feature_leakage_checks:
+    target_columns_not_in_dynamic_features: true
+    no_future_bins: true
+    no_post_onset_rows_for_positive_stays: true
+validation_and_checkpointing:
+  validation_mode: longitudinal
+  predict_mode: false
+  stop_randomization: true
+  training_loss: weighted_BCE
+  checkpoint_selection_loss:
+    type: balanced_BCE
+    per_horizon: (positive_BCE_mean_weighted_per_stay + negative_BCE_mean_per_window)
+      / 2
+    aggregate: mean across the selected horizons (one in the one-hour pilot)
+    do_not_reapply_training_pos_weight: true
+    final_selection_review: Retain all pilot epoch checkpoints. Review rolling validation
+      before locking final checkpoint and alert thresholds. Never choose a checkpoint
+      or fit thresholds using held-out test outcomes.
+  pre_training_diagnostics:
+  - number_of_validation_patients
+  - number_of_validation_stays
+  - total_validation_windows
+  - windows_per_stay_distribution
+  - positive_and_negative_counts_for_every_horizon
+  - positive_prevalence_for_every_horizon
+  training_sample_weights: 'Positive windows: 1 / eligible windows for their stay/head.
+    Negative windows: 1. Training class multiplier uses effective weighted class totals.'
+stage2_lab_model:
+  lab_source: mimiciv_hosp.labevents
+  lab_variables:
+  - wbc
+  - platelet
+  - hemoglobin
+  - total_bilirubin
+  - lactate
+  - creatinine
+  availability_timestamp: storetime
+  preserve_charttime_for_analysis: true
+  event_driven: false
+  prediction_time: Every eligible selected band/control prediction window on the 30-minute
+    grid after first lab arrival and strictly before first onset. Refresh current
+    vital history and lab snapshots; retain expiry masks, including all-missing rows
+    after first arrival.
+  do_not_round_lab_events_to_30_minute_bins: true
+  latest_lab_snapshot:
+    use_latest_value_of_each_lab: true
+    require_storetime_lte_event_time: true
+    respect_lab_lookback_window: true
+    older_than_lookback_is_missing: true
+    missingness_masks: true
+    expiry_hours: 24
+  stage1_latent_alignment:
+    cache_after_corrected_stage1_training: true
+    freeze_stage1_before_cache_generation: true
+    use_eval_mode_for_cache_generation: true
+    join_type: exact_current_prediction_grid
+    rule: Use the current available vital history at each prediction point. Freeze
+      Stage 1 weights, while refreshing its latent vector over time. Lab values must
+      have exact storetime <= the current prediction time.
+    never_join_future_stage1_bin: true
+  lab_encoder:
+    type: small_MLP
+    keep_simple_for_primary_rerun: true
+    recency_features: Optional later ablation; not required for reviewer fixes.
+  microbiology_as_predictor: false
+  microbiology_role: Used indirectly only through Sepsis-3 outcome construction.
+  stage2_target_time: current_eligible_30_minute_prediction_time_after_first_lab_arrival
+lab_timing_audit:
+  compute_storetime_minus_charttime: true
+  report_overall_median_iqr: true
+  report_by_lab: true
+  count_cross_onset_cases: charttime < onset_time < storetime
+  primary_model_uses_storetime_only: true
+  charttime_vs_storetime_model_ablation: Optional later if compute allows.
+hyperparameter_search:
+  use_validation_only: true
+  suggested_search_space:
+    hidden_size:
+    - 32
+    - 64
+    - 128
+    attention_heads:
+    - 2
+    - 4
+    hidden_continuous_size:
+    - 16
+    - 32
+    - 64
+    dropout:
+    - 0.1
+    - 0.2
+    learning_rate:
+    - 0.0005
+    - 0.001
+  strategy: Targeted manual/random search; approximately 8-12 configurations.
+  tune_baselines_fairly: true
+  record_each_run:
+  - random_seed
+  - split_id
+  - hyperparameters
+  - validation_metric
+  - best_epoch
+  - checkpoint_path
+baselines:
+  models:
+  - LSTM
+  - single_stage_TFT
+  - stage1_vital_only_TFT
+  - proposed_two_stage_model
+  same_patient_split_for_all: true
+  same_information_availability_rules: true
+  single_stage_models_with_labs_must_use_storetime: true
+evaluation:
+  sampling: Every eligible rolling prediction point, every 30 minutes.
+  label: Head-specific sepsis-associated patterns from assigned lead-time bands versus
+    negative-stay controls. Assess rolling detection and timing separately; do not
+    apply cumulative labels to these outputs.
+  held_out_test: Only after checkpoint and rolling-validation thresholds are locked.
+  horizon_consistency:
+    diagnostic: Evaluate each head response across the pre-onset timeline, and the
+      earliest-Y warning rule jointly.
+    cumulative_ordering_required: false
+    current_weighted_loss_scores_are_calibrated_probabilities: false
+    clinical_interpretation: Earliest positive head suggests a warning distance; overlapping
+      patterns are acceptable. Timing accuracy is a separate validation question.
+  primary:
+    metric: bin_level_AUPRC
+    report_by_horizon: true
+  secondary:
+  - AUROC
+  - bin_level_sensitivity
+  stay_duration_robustness:
+    enabled: true
+    method: stay_balanced_weighting
+    bin_weight: 1 / number_of_eligible_bins_in_stay
+    metrics:
+    - weighted_AUPRC
+    - weighted_AUROC
+  clinical_event_metrics_optional_but_recommended:
+  - event_level_sensitivity
+  - first_warning_lead_time
+  - false_alarms_per_patient_day
+  threshold_selection:
+    select_on_validation_only: true
+    lock_before_test: true
+  confidence_intervals:
+    method: cluster_bootstrap
+    cluster_level: patient
+    recommended_repetitions: 1000
+  auprc_sampling_warning: If control sampling or prevalence changes, report the resulting
+    prevalence and do not compare AUPRC values without noting this.
+optional_secondary_analyses:
+  stage1_to_stage2_transitions:
+  - FN_to_TP
+  - TP_to_FN
+  - TN_to_FP
+  - FP_to_TN
+  interpretation: Use a validation-selected threshold and analyze how newly available
+    labs change risk classification.
+  shap: Recompute after corrected Stage 2 rerun.
+reproducibility:
+  set_random_seeds: true
+  save_patient_split_ids: true
+  version_processed_datasets: true
+  save_training_normalization_statistics: true
+  save_config_yaml: true
+  save_validation_selected_thresholds: true
+  save_all_model_checkpoints_and_logs: true
+  never_silently_regenerate_split: true
+final_preflight_checks:
+- check: Stage 1 contains no information after prediction time.
+  required: true
+  status: true
+  evidence: Original causal feature preflight inherited; new histories preserve source
+    indices and exclude endpoints at/after first onset.
+- check: Stage 2 uses only labs with storetime <= current prediction time and respects
+    24-hour expiry.
+  required: true
+  status: true
+  evidence: 'report/lead_time_data_6h.json: both development splits passed lab availability/expiry
+    audits.'
+- check: TFT min_prediction_length == 1 and max_prediction_length == 1.
+  required: true
+  status: true
+  evidence: configs/lead_time_no_overlap_6h.yaml; synthetic training and real-data
+    device checks.
+- check: Train/validation/test patient IDs do not overlap.
+  required: true
+  status: true
+  evidence: Unchanged source patient_split.parquet has unique subject_id assignments;
+    new train/validation patient sets are disjoint.
+- check: Target prevalence printed and reviewed for every horizon and split.
+  required: true
+  status: false
+  evidence: Development class counts/prevalence recorded in report/lead_time_counts_6h.csv.
+    Held-out test generation/evaluation deferred.
+- check: Corrected Stage 1 retrained before generating Stage 2 latent cache.
+  required: true
+  status: false
+- check: Single-stage lab baseline also respects storetime.
+  required: true
+  status: false
+- check: All manuscript feature lists match actual code.
+  required: true
+  status: false

@@ -14,16 +14,16 @@ def main():
     p.add_argument('--sampling',choices=['rolling','onset_anchored','lead_time'],default='rolling')
     args=p.parse_args()
     os.chdir(Path(__file__).resolve().parents[1])
-    from sepsis_rerun.common import load_config
-    from sepsis_rerun.horizons import configure_horizons
-    c=load_config(args.config or ('configs/rerun.yaml' if args.lookback==6 else 'configs/lookback_6bins.yaml'))
+    from sepsis_run.common import load_config
+    from sepsis_run.horizons import configure_horizons
+    c=load_config(args.config or ('configs/run.yaml' if args.lookback==6 else 'configs/lookback_6bins.yaml'))
     if c['features']['max_encoder_length'] * c['features']['bin_minutes'] != args.lookback * 60:
         raise ValueError('Configuration lookback differs from --lookback')
     if args.sampling=='onset_anchored':
-        from sepsis_rerun.anchor_dataset import configure_anchors
+        from sepsis_run.anchor_dataset import configure_anchors
         c,_=configure_anchors(c)
     elif args.sampling=='lead_time':
-        from sepsis_rerun.lead_time import configure_lead_time
+        from sepsis_run.lead_time import configure_lead_time
         c,_=configure_lead_time(c)
     c,suffix=configure_horizons(c,args.horizons)
     root=Path(c['paths']['processed'])

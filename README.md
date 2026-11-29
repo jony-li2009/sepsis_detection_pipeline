@@ -1,10 +1,12 @@
-# Sepsis publication rerun
+# Sepsis Run
+
+Install with `python -m pip install -e '.[train]'`. The command is `sepsis-run`, the Python package is `sepsis_run`, and the default configuration is `configs/run.yaml`. After updating an existing checkout, repeat the install to register the renamed command. Existing dataset paths, experiment identifiers, and historical audit records retain their original names so saved data and checkpoints remain compatible. Existing GPU archives are snapshots of their original code; rebuild a bundle with `python scripts/package_v9_training.py` to include this rename.
 
 > Current training data (2026-10-24): **official SQL reconstruction, six-hour histories with all seven vitals observed at least once, and non-overlapping lead-time specialist heads**. See [the protocol](report/lead_time_data_decision.md), [cohort audit](report/reconstructed_cohort_v8.md), [minimum-data comparison](report/minimum_vitals_impact.md), and [latest data pointer](report/latest_training_data.json). Data root: `work/lead_time_datasets/sepsis_rerun_v9_minimum_vitals_charttime-lead-time-no-overlap`.
 
 The primary labels come from the verified official MIMIC SQL reconstruction over v3.1 components, with all culture specimens and baseline SOFA zero. The 8,396 formerly reserved stays are now positive candidates subject to the same filters. Existing patient assignments are preserved; normalization is refit using training histories and lab snapshots retained by the minimum-data rule. Earlier datasets, checkpoints and uploaded GPU packages retain their historical definitions and are not the current experiment. Publication metrics remain pending training and rolling evaluation.
 
-The original `archieve/`, UCI clone and manuscript are preserved. The editor checklist is `report/sepsis_rerun_checklist.yaml`; subsequent user instructions supersede its variable-history and lab-arrival-only prediction rules.
+The original `archieve/`, UCI clone and manuscript are preserved. The editor checklist is `report/sepsis_run_checklist.yaml`; subsequent user instructions supersede its variable-history and lab-arrival-only prediction rules.
 
 For manuscript preparation, see the [publication table guide](report/publication_table_guide.md): it maps the current CSVs to main-paper and supplementary tables, records footnotes, and lists the remaining cohort flow diagram.
 
@@ -41,8 +43,8 @@ The current generation reuses checksum-verified local exports and needs no new B
 
 ```bash
 # The v8 raw reconstruction and patient split are reused unchanged.
-.venv-train/bin/sepsis-rerun --config configs/minimum_vitals_v9_6h.yaml prepare
-.venv-train/bin/sepsis-rerun --config configs/minimum_vitals_v9_6h.yaml pack
+.venv-train/bin/sepsis-run --config configs/minimum_vitals_v9_6h.yaml prepare
+.venv-train/bin/sepsis-run --config configs/minimum_vitals_v9_6h.yaml pack
 .venv-train/bin/python scripts/prepare_lead_time_data.py --config configs/minimum_vitals_v9_6h.yaml --lookback 6
 ```
 
@@ -101,7 +103,7 @@ bash scripts/run_lookbacks_sequential.sh both
 It finishes the six-hour validation searches before starting three-hour searches, stops if either workflow fails, and saves separate logs under `artifacts/training_logs/`. Use `6h-only` in place of `both` to finish the first history and defer the second. Checkpoints and caches use the distinct `onset6h` and `onset3h` prefixes. Repeating the commands resumes recorded training runs and reuses completed searches. Keep these files on persistent GPU storage. Actual run time depends on the GPU, number of windows and sequence length; each history's elapsed time is printed.
 
 ```bash
-bash scripts/run_gpu.sh configs/rerun.yaml onset6h validation-only
+bash scripts/run_gpu.sh configs/run.yaml onset6h validation-only
 # After also unpacking the three-hour comparison bundle:
 bash scripts/run_gpu.sh configs/lookback_6bins.yaml onset3h validation-only
 ```
@@ -110,19 +112,19 @@ Compare the selected complete workflows on common validation timestamps:
 
 ```bash
 python scripts/compare_lookbacks.py \
-  --config configs/rerun.yaml --prefix onset6h \
+  --config configs/run.yaml --prefix onset6h \
   --config configs/lookback_6bins.yaml --prefix onset3h \
   --workflow
 ```
 
 The comparison saves per-horizon validation metrics and selects by mean balanced BCE on identical patient/stay/timestamps. It never accesses test. Use the selected config and its prefix with phase `final` afterward.
 
-The script installs training dependencies, verifies CUDA, searches ten settings for each model, and caches frozen Stage 1 representations. It defaults to validation-only searches. After selecting and locking the lookback on validation, rerun the selected configuration with the third argument `final` to evaluate selected checkpoints; completed searches are reused. It saves each lookback's runs/caches under a distinct prefix. The notebook `notebooks/remote_gpu_rerun.ipynb` provides interactive commands.
+The script installs training dependencies, verifies CUDA, searches ten settings for each model, and caches frozen Stage 1 representations. It defaults to validation-only searches. After selecting and locking the lookback on validation, rerun the selected configuration with the third argument `final` to evaluate selected checkpoints; completed searches are reused. It saves each lookback's runs/caches under a distinct prefix. The notebook `notebooks/remote_gpu_run.ipynb` provides interactive commands.
 
 ```bash
-sepsis-rerun --config configs/rerun.yaml train --model stage1 --run-id onset6h-stage1
-sepsis-rerun --config configs/rerun.yaml cache --checkpoint runs/onset6h-stage1/best.pt --output artifacts/onset6h-cache
-sepsis-rerun --config configs/rerun.yaml train --model stage2 --run-id onset6h-stage2 --cache artifacts/onset6h-cache
+sepsis-run --config configs/run.yaml train --model stage1 --run-id onset6h-stage1
+sepsis-run --config configs/run.yaml cache --checkpoint runs/onset6h-stage1/best.pt --output artifacts/onset6h-cache
+sepsis-run --config configs/run.yaml train --model stage2 --run-id onset6h-stage2 --cache artifacts/onset6h-cache
 ```
 
 TFT uses the actual PyTorch Forecasting backbone. The encoder contains the configured available history through t; one decoder step repeats the current snapshot and produces nine logits. No target, onset timestamp, future vital or unavailable lab is an input. Binary target normalization is disabled.

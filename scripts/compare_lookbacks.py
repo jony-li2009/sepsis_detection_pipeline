@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score,roc_auc_score
-from sepsis_rerun.common import load_config,file_hash,write_json
+from sepsis_run.common import load_config,file_hash,write_json
 
 
 def common_comparison(frames,horizons):
@@ -39,8 +39,8 @@ def common_comparison(frames,horizons):
 
 
 def main():
-    from sepsis_rerun.train import predict,load_checkpoint,load_validity
-    from sepsis_rerun.evaluate import workflow_predictions
+    from sepsis_run.train import predict,load_checkpoint,load_validity
+    from sepsis_run.evaluate import workflow_predictions
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',action='append',required=True)
     parser.add_argument('--checkpoint',action='append',help='Matching sequence-model checkpoint; same model family across histories')

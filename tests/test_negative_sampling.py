@@ -7,8 +7,8 @@ import pandas as pd
 import pytest
 import torch
 
-from sepsis_rerun.sampling import StayHeadPlan, head_mask, plan_hash, training_plan
-from sepsis_rerun.distributed import GlobalBatches, Rows, loader
+from sepsis_run.sampling import StayHeadPlan, head_mask, plan_hash, training_plan
+from sepsis_run.distributed import GlobalBatches, Rows, loader
 
 
 def test_one_draw_per_eligible_stay_head_and_positive_masks():
@@ -45,14 +45,14 @@ def test_ddp_partitions_selected_pairs_once_with_dummy_padding():
 
 def specialist(tmp_path,monkeypatch):
     from test_lead_time import prepared
-    from sepsis_rerun.lead_time import configure_lead_time
+    from sepsis_run.lead_time import configure_lead_time
     c=prepared(tmp_path);monkeypatch.chdir(tmp_path)
     c,_=configure_lead_time(c);c['training']['negative_sampling']='per_stay_head'
     return c
 
 
 def test_worker_masks_follow_epoch_with_persistent_workers(tmp_path,monkeypatch):
-    from sepsis_rerun.train import Windows,loss_validity
+    from sepsis_run.train import Windows,loss_validity
     c=specialist(tmp_path,monkeypatch);c['training'].update(num_workers=1,batch_size=128)
     ds=Windows(c['paths']['processed'],'train','lstm');planner=training_plan(ds,c)
     candidate=np.flatnonzero(ds.valid.any(1))
@@ -73,7 +73,7 @@ def test_worker_masks_follow_epoch_with_persistent_workers(tmp_path,monkeypatch)
 
 
 def test_local_training_and_stage2_use_new_counts_keep_validation(tmp_path,monkeypatch):
-    from sepsis_rerun.train import train,Windows,Events,class_counts,cache_latents
+    from sepsis_run.train import train,Windows,Events,class_counts,cache_latents
     c=specialist(tmp_path,monkeypatch);torch.set_num_threads(2)
     ds=Windows(c['paths']['processed'],'train','stage1');va=Windows(c['paths']['processed'],'validation','stage1')
     original=np.array(va.valid);pos,_=class_counts(ds)

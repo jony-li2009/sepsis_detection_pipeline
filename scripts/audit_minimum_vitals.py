@@ -28,8 +28,8 @@ def main():
     parser.add_argument('--verify-generated', action='store_true')
     args = parser.parse_args()
     os.chdir(Path(__file__).resolve().parents[1])
-    from sepsis_rerun.common import VITALS, file_hash, load_config, write_json
-    from sepsis_rerun.minimum_data import array_history_presence
+    from sepsis_run.common import VITALS, file_hash, load_config, write_json
+    from sepsis_run.minimum_data import array_history_presence
     baseline = Path('work/lead_time_datasets/sepsis_rerun_v8_reconstructed_charttime-lead-time-no-overlap')
     c = load_config('configs/minimum_vitals_v9_6h.yaml')
     output = Path('work/lead_time_datasets')/(Path(c['paths']['processed']).name+'-lead-time-no-overlap')
@@ -108,8 +108,8 @@ def main():
         report['normalization_sha256'] = file_hash(output/'normalization.json')
         report['cohort_flow'] = json.loads((Path(c['paths']['processed'])/'cohort_flow.json').read_text())
         report['exact_retained_windows_labels_and_masks_match_baseline_filter'] = True
-        from sepsis_rerun.lead_time import configure_lead_time
-        from sepsis_rerun.horizons import configure_horizons
+        from sepsis_run.lead_time import configure_lead_time
+        from sepsis_run.horizons import configure_horizons
         current, _ = configure_lead_time(c)  # Verify generated checksums before publication.
         projections = {}
         for h in [1, 6]:
@@ -181,8 +181,8 @@ def main():
               f'Current specialist dataset: `{output}`.', '',
               '`report/minimum_vitals_summary.csv` contains class/stay counts; `report/minimum_vitals_per_head.csv` contains head-specific counts; `report/minimum_vitals_missing_by_vital.csv` and `report/minimum_vitals_missing_combinations.csv` explain exclusions. The machine-readable audit is `report/minimum_vitals_impact.json`.', '',
               '```bash',
-              '.venv-train/bin/sepsis-rerun --config configs/minimum_vitals_v9_6h.yaml prepare',
-              '.venv-train/bin/sepsis-rerun --config configs/minimum_vitals_v9_6h.yaml pack',
+              '.venv-train/bin/sepsis-run --config configs/minimum_vitals_v9_6h.yaml prepare',
+              '.venv-train/bin/sepsis-run --config configs/minimum_vitals_v9_6h.yaml pack',
               '.venv-train/bin/python scripts/prepare_lead_time_data.py --config configs/minimum_vitals_v9_6h.yaml --lookback 6',
               '.venv-train/bin/python scripts/audit_minimum_vitals.py --verify-generated',
               '```', '',

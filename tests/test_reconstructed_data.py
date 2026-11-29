@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from sepsis_rerun.reconstructed_data import extend_patient_split, filter_observations
+from sepsis_run.reconstructed_data import extend_patient_split, filter_observations
 
 
 def test_existing_patients_never_move_when_labels_change():

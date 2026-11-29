@@ -4,7 +4,7 @@ import hashlib
 import json
 import tarfile
 from pathlib import Path
-from sepsis_rerun.common import file_hash,load_config,write_json
+from sepsis_run.common import file_hash,load_config,write_json
 
 
 def verify(config,archive_path,smoke_path,output):
@@ -45,6 +45,6 @@ def verify(config,archive_path,smoke_path,output):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--config',default='configs/rerun.yaml')
+    p.add_argument('--config',default='configs/run.yaml')
     p.add_argument('--archive',required=True);p.add_argument('--smoke',required=True);p.add_argument('--output',required=True)
     a=p.parse_args();verify(a.config,a.archive,a.smoke,a.output)
