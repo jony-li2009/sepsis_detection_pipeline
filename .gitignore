@@ -30,3 +30,8 @@ artifacts/
 *.pth
 *.ckpt
 *.tar.gz
+
+# Word manuscript files (keep local)
+*.[dD][oO][cC]
+*.[dD][oO][cC][xX]
+*.[dD][oO][cC][mM]
