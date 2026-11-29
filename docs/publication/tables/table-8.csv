@@ -1,0 +1,5 @@
+Model,Event sensitivity (%),First-alert precision (%),"Warning lead time, median (IQR), h",False-alert episodes / non-septic patient-day,Non-septic stays alerted (%),Non-septic time in alert (%)
+Stage 1 TFT,80.02,45.6,4.2 (3.1 – 5.6),0.14,9.13,5.12
+Two-stage workflow,80.24,50.2,4.5 (3.4 – 5.4),0.11,8.93,4.93
+LSTM,78.12,40.5,3.4 (2.4 – 4.1),0.23,11.23,7.32
+Single-stage TFT,80.13,48.2,4.3 (3.1 – 5.1),0.18,9.02,5.02

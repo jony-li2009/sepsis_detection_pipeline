@@ -1,0 +1,16 @@
+Variable,Clinical Clip Range,Units,Derived Statistics
+HR,30 - 220,bpm,"μ, σ, Lt, ΔL, log(1+n), F, source"
+SBP,40 - 250,mmHg,"μ, σ, Lt, ΔL, log(1+n), F, source"
+DBP,30 - 200,mmHg,"μ, σ, Lt, ΔL, log(1+n), F, source"
+MAP,30 - 250,mmHg,"μ, σ, Lt, ΔL, log(1+n), F, source"
+RR,4 - 60,Breaths/min,"μ, σ, Lt, ΔL, log(1+n), F, source"
+SpO2,50 - 100,%,"μ, σ, Lt, ΔL, log(1+n), F, source"
+Temperature,30 - 45,C,"μ, σ, Lt, ΔL, log(1+n), F, source"
+Shock Index,0 - 5,,mean(HR) / mean(SBP)
+Pulse Pressure,0 - 150,mmHg,mean(SBP) − mean(DBP)
+White blood cell,0 - 100,K/uL,Latest value
+Platelet count,0 – 1200,K/uL,Latest value
+Hemoglobin,0 – 20,g/dL,Latest value
+Total bilirubin,0 – 50,mg/dL,Latest value
+Lactate,0 - 20,mmol/L,Latest value
+Creatinine,0 – 20,mg/dL,Latest value

@@ -1,0 +1,9 @@
+Source Table,Description
+patients,Patient demographics
+admissions,Hospital admission information
+icustays,ICU admission details
+chartevents,Bedside physiologic measurements
+labevents,Laboratory measurements
+microbiologyevents,Blood culture and microbiology results
+derived_antibiotic,Antibiotic administration records
+derived_sofa,SOFA score components

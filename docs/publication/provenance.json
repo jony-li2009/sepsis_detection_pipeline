@@ -1,0 +1,34 @@
+{
+  "source_document": "SepsisDetection_STS_20261013.docx",
+  "source_sha256": "acf9f549958a30762ea70027d6d5314c0a20a6560928a8746c5150e0bc224729",
+  "readme_backup": "README.workflow-backup-2026-11-29.md",
+  "readme_backup_sha256": "68d234ed2ca18035ec6473711fecfc616cbde9c7253a0a98e3fe14e74fc026ff",
+  "source_figure_count": 3,
+  "source_table_count": 8,
+  "results_status": "Transcribed from supplied manuscript; not independently re-evaluated by this documentation update",
+  "table_transformations": [
+    "Table 5 merged headers expanded into six columns; merged stage/category labels repeated.",
+    "Table 6 transposed; all numeric results preserved.",
+    "Table 3 hemoglobin included to match manuscript laboratory Methods and Table 4.",
+    "Word math symbols rendered as readable text; feature ratios restored explicitly.",
+    "Table 8 header typos corrected; numeric values preserved."
+  ],
+  "source_issues": [
+    "Two-stage first-alert precision: 50.02% in abstract/results prose, 50.2% in Table 8/conclusion.",
+    "Figure 3 depicts temporal encoding and attention, while current LabRefinement implementation is feed-forward.",
+    "Figure 1/2 frozen-representation labels need distinction from frozen parameters; context is refreshed each prediction time."
+  ],
+  "assets": {
+    "docs/publication/figures/figure-1-study-workflow.png": "22ffefd25823bcf4cba515bc47399d6cb3d17f51600d46635a1b820e6e6c2026",
+    "docs/publication/figures/figure-2-stage1-physiologic-surveillance.png": "3dea275d97f26db48e6e4f331e2a0b9585a30d996ff940e78009462a4c24ebc9",
+    "docs/publication/figures/figure-3-stage2-laboratory-refinement.png": "4d13d9830f7d2d32d76a7e21cb84a00d56fe19cbf0e61b285f8e72457a87aacb",
+    "docs/publication/tables/table-1.csv": "e72ad874371768f995352f2f19b977cfcf967b1387cf2b91b7116adfe0eee321",
+    "docs/publication/tables/table-2.csv": "341816114fc1861ce6ca9705b4d464602436e1a388386199ba966088f48fc056",
+    "docs/publication/tables/table-3.csv": "d13aac723b7aaf2ff7e923a53c776fc0c2c6d9d8557ce5d8f9569cc79337cf5f",
+    "docs/publication/tables/table-4.csv": "21542488b5b43e85b1ffb54afe1d66ff112aaffc76f723fb93750dbf22171beb",
+    "docs/publication/tables/table-5.csv": "d83ce12f80419ae4e38e682e8786ee2404ddb8edaa72494d652ad6c7ba40aa08",
+    "docs/publication/tables/table-6.csv": "ec4f8b6a8edaf98106068f69229bff8621a3e95558d591b12dc9176abd565201",
+    "docs/publication/tables/table-7.csv": "6b6a7d24885c8247b8e35a0938a364dc9f2a69c2d7910f93a6a41386b5f66dce",
+    "docs/publication/tables/table-8.csv": "2c6ddff713a006ff0e5635fa32593ac03b9fdcb43632f2215d5230ab6bd211b9"
+  }
+}

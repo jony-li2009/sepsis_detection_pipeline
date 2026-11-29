@@ -1,0 +1,9 @@
+Feature Category,Variables,Feature Engineering,Normalization/ Encoding,Model input
+Hemodynamics,HR,"μ, σ, Lt, ΔL, log(1+n), F, source",Z-score / embedding,Stage 1
+Blood Pressure,"SBP, DBP, MAP","μ, σ, Lt, ΔL, log(1+n), F, source",Z-score / embedding,Stage 1
+Respiratory,RR,"μ, σ, Lt, ΔL, log(1+n), F, source",Z-score / embedding,Stage 1
+Oxygenation,SpO2,"μ, σ, Lt, ΔL, log(1+n), F, source",Z-score / embedding,Stage 1
+Thermoregulation,Temperature,"μ, σ, Lt, ΔL, log(1+n), F, source",Z-score / embedding,Stage 1
+Derived features,"Shock Index, Pulse Pressure",mean(HR) / mean(SBP); mean(SBP) − mean(DBP),Z-score,Stage 1
+Laboratory Measurements,"WBC, Platelets, Creatinine, Bilirubin, Lactate, Hemoglobin",latest value + missingness mask,Z-score,Stage 2
+Static Variables,"Age, Sex, ICU type, Admission Type",continuous/categorical covariates,Z-score / embedding,Stage 1
