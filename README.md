@@ -4,9 +4,8 @@
 
 **Jonathan Li** · MIMIC-IV v3.1 · PyTorch / PyTorch Forecasting
 
-This repository accompanies the research draft *SepsisDetection_STS_20261013.docx*. It presents the study design, original figures, and all eight manuscript tables in a GitHub-readable format.
+This repository accompanies the research on early sepsis detection using time-series forecasting and MIMIC-IV dataset.
 
-> **Manuscript results:** Performance values below are transcribed from the supplied draft; this documentation update did not retrain models or independently verify those results. Source inconsistencies are identified beside the affected material.
 
 [Overview](#overview) · [Framework](#framework) · [Cohort](#cohort) · [Features](#features-and-preprocessing) · [Training](#training-design) · [Evaluation](#evaluation) · [Results](#manuscript-reported-results) · [Usage](#reproducing-the-study) · [References](#selected-references)
 
@@ -343,6 +342,3 @@ docs/publication/       Extracted manuscript figures, table CSVs, and provenance
 7. Reyna MA, et al. Early Prediction of Sepsis From Clinical Data: The PhysioNet/Computing in Cardiology Challenge 2019. *Critical Care Medicine*. 2020;48:210–217. [DOI](https://doi.org/10.1097/CCM.0000000000004145).
 8. Daluwatte C, Yaghouby F, Scully C. A framework to characterize the performance of early warning index alarm systems for patient monitoring. *MethodsX*. 2019;6:1660–1667. [DOI](https://doi.org/10.1016/j.mex.2019.07.003).
 
-## Source and attribution
-
-This README adapts the supplied research draft by **Jonathan Li**. Figure images were extracted directly from the Word document without alteration; original figure and table numbering is retained. Tables were converted to Markdown and downloadable CSV files, with merged headers expanded and obvious header spelling errors corrected. Extraction details and source checksums are recorded in [publication provenance](docs/publication/provenance.json). No journal acceptance or publication status is implied.
