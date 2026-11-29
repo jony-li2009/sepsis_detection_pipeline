@@ -1,0 +1,32 @@
+# Local environments and caches
+.venv*/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
+.DS_Store
+
+# Credentials and local environment settings
+archieve/gbq_credentials.json
+**/gbq_credentials.json
+**/*credentials*.json
+.env
+.env.*
+!.env.example
+
+# Patient-level data, intermediate files, and training outputs
+data/
+work/
+runs/
+artifacts/
+*.parquet
+*.npy
+*.npz
+*.pkl
+*.pickle
+
+# Model checkpoints and packaged training data
+*.pt
+*.pth
+*.ckpt
+*.tar.gz

@@ -1,0 +1,56 @@
+experiment: sepsis_rerun_v2_blood
+seed: 20261003
+bigquery:
+  project: mimic4-sepsis-468620
+  credentials: archieve/gbq_credentials.json
+  location: US
+  hosp: physionet-data.mimiciv_3_1_hosp
+  icu: physionet-data.mimiciv_3_1_icu
+  derived: physionet-data.mimiciv_3_1_derived
+  maximum_bytes_billed: 200000000000
+  page_size: 50000
+cohort:
+  # Original saved outcomes avoid changing tied-event specimen assignments.
+  # Set null to recompute from the versioned derived infection/SOFA concepts.
+  outcome_table: mimic4-sepsis-468620.sepsis3.sepsis3_pos
+  # Preserve archived event ordering, then apply the original blood-specimen filter.
+  onset_selection: infection_first
+  # Set null to allow all specimens; an empty list is rejected.
+  sepsis_specimens:
+    - BLOOD CULTURE
+    - BLOOD
+    - BLOOD CULTURE ( MYCO/F LYTIC BOTTLE)
+    - FLUID RECEIVED IN BLOOD CULTURE BOTTLES
+  minimum_age: 18
+  minimum_los_hours: 6
+  maximum_los_hours: 720
+  require_all_vitals: false
+  # Incident ICU sepsis: exclude any stay whose selected qualifying SOFA is <= intime.
+  # SOFA coverage is required; absence of any SOFA row is not evidence of no sepsis.
+  require_sofa_coverage: true
+features:
+  bin_minutes: 30
+  lab_lookback_hours: 24
+  vital_availability: storetime
+  horizons_hours: [1, 2, 3, 4, 5, 6, 8, 10, 12]
+  max_encoder_length: 12
+  min_encoder_length: 1
+  min_prediction_length: 1
+  max_prediction_length: 1
+  target_normalizer: null
+paths:
+  raw: data/raw/sepsis_rerun_v2_blood
+  processed: data/processed/sepsis_rerun_v2_blood
+  runs: runs
+training:
+  epochs: 30
+  batch_size: 256
+  hidden_size: 64
+  attention_heads: 4
+  hidden_continuous_size: 32
+  dropout: 0.1
+  learning_rate: 0.001
+  patience: 6
+  accelerator: auto
+  threshold_sensitivity: 0.80
+  bootstrap_repetitions: 1000

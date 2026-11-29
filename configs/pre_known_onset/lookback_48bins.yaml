@@ -1,0 +1,66 @@
+experiment: sepsis_rerun_v6_discharge_cutoff_charttime_lookback48
+seed: 20261003
+bigquery:
+  project: mimic4-sepsis-468620
+  credentials: archieve/gbq_credentials.json
+  location: US
+  hosp: physionet-data.mimiciv_3_1_hosp
+  icu: physionet-data.mimiciv_3_1_icu
+  derived: physionet-data.mimiciv_3_1_derived
+  maximum_bytes_billed: 200000000000
+  page_size: 50000
+cohort:
+  outcome_table: physionet-data.mimiciv_3_1_derived.sepsis3
+  onset_selection: infection_first
+  sepsis_specimens: null
+  minimum_age: 18
+  minimum_los_hours: 6
+  maximum_los_hours: 720
+  require_all_vitals: false
+  require_sofa_coverage: true
+  definition: official_precomputed
+  official_commit: f968e7a9ea660351cfbc784e902e39c67da2b92a
+  official_sql: vendor/mimic-code/sepsis3.sql
+  reservation:
+    file: data/reserved/reconstruction_only/stays.parquet
+    sha256: dadcc16221690d675a9a3931160187a6fff065d3a71e6e2a1d942bb71238b7bb
+    stays: 8396
+    exclude_other_patient_stays: false
+features:
+  bin_minutes: 30
+  lab_lookback_hours: 24
+  vital_availability: charttime
+  horizons_hours:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 12
+  max_encoder_length: 48
+  min_encoder_length: 48
+  min_prediction_length: 1
+  max_prediction_length: 1
+  target_normalizer: null
+  stage2_sampling: grid
+  minimum_observed_history_bins: 1
+  forecast_cutoff: icu_discharge
+paths:
+  raw: data/raw/sepsis_rerun_v6_discharge_cutoff_charttime
+  processed: data/processed/sepsis_rerun_v6_discharge_cutoff_charttime_lookback48
+  runs: runs
+training:
+  epochs: 30
+  batch_size: 256
+  hidden_size: 64
+  attention_heads: 4
+  hidden_continuous_size: 32
+  dropout: 0.1
+  learning_rate: 0.001
+  patience: 6
+  accelerator: auto
+  threshold_sensitivity: 0.8
+  bootstrap_repetitions: 1000
